@@ -8,6 +8,8 @@ export default defineConfig({
   // Vitest collects *.test.* and *.spec.*, so e2e files use *.e2e.ts and the runners never overlap.
   testDir: './e2e',
   testMatch: '**/*.e2e.ts',
+  // A leftover test.only would skip the other tests and still exit 0, so fail the run instead.
+  forbidOnly: true,
   // No HTML report server, so a failing run exits by itself.
   reporter: 'list',
   use: { baseURL: url },
