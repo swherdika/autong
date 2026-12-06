@@ -86,7 +86,7 @@ playbook for work projects too (open a GitLab MR only where the team requires on
 ### 4. Build
 - `developer` (1–3): branch `feat/<story-id>-<name>` or `fix/…`; builds from
   the design; writes dev tests for logic (unit) and key interactions; small
-  commits; runs lint, typecheck and tests. Big technical choice → ask the
+  commits; runs lint, typecheck, unit tests and e2e tests. Big technical choice → ask the
   human, then record it in `docs/design.md`.
 - Orchestrator, at the start of every session: reads the sprint file and
   reports *done / next / blockers*, and adds one line to `Progress log`. Not a
@@ -135,7 +135,7 @@ A story may enter a sprint when:
 A story is done when:
 - [ ] Every acceptance criterion is shown to pass.
 - [ ] It matches the approved design in every state (M/L).
-- [ ] Lint, typecheck and tests pass; new logic has a dev test.
+- [ ] Lint, typecheck, unit tests and e2e tests pass; new logic has a dev test.
 - [ ] The human approved the review result and the branch is merged.
 - [ ] Backlog status and docs are updated.
 

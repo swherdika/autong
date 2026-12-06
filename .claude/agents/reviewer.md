@@ -19,7 +19,7 @@ Do:
    cases. Check every acceptance criterion against the code and tests.
 2. Security: use the `security-audit` skill in guidance mode on the diff only.
    No full audit, no report files.
-3. Run `npm run lint`, `npm test`, `npm run build`.
+3. Run `npm run lint`, `npm test`, `npm run test:e2e`, `npm run build`.
 - Every finding needs a concrete case: this input leads to this wrong result.
   No case, no finding. No style taste.
 
