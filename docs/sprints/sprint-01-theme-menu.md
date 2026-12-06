@@ -39,7 +39,7 @@ Order: S-2, then S-1, one after the other. S-1's test runs on S-2's harness, and
     - If the smoke test fails on today's `main`, stop and report (story assumption); the overflow becomes a backlog item.
     - The browser install downloads Chromium (a few hundred MB) into `%LOCALAPPDATA%\ms-playwright`, outside the repo. Covered by S-2's approval (decision 2 of the story).
 
-- [ ] S-1 Colour theme menu goes off-screen on narrow screens (S) — tasks: T1
+- [x] S-1 Colour theme menu goes off-screen on narrow screens (S) — tasks: T1
   - **T1: Keep the theme menu on screen, with a Playwright regression test.** One developer session. Branch `fix/S-1-theme-menu-narrow`, from `main` after S-2 is merged. No design task (S story), no API task (API: none).
     - Files: `e2e/theme-menu.e2e.ts` (new; named by the convention S-2 merged), `src/App.css` (the `.theme-pop` rule only, lines 230–236). Not touched: `src/App.tsx` (select-and-close at lines 563–566 stays as it is), `src/themes.ts`, `src-tauri/tauri.conf.json`, the S-2 config.
     - Cause: `.theme-pop` uses `right: 0`, so the 150px menu grows leftward from the theme button's right edge. When the toolbar wraps (320px), `.tools` moves to the left edge and the menu goes off-screen to the left.

@@ -2,7 +2,7 @@
 
 All Autong stories, written with the story template in `docs/workflow.md`; only the human moves a story to `ready`.
 
-### S-1: Colour theme menu goes off-screen on narrow screens — S — in sprint
+### S-1: Colour theme menu goes off-screen on narrow screens — S — done
 As an Autong user on a small phone (about 320px wide) or with large text settings, I want the colour theme menu to open fully on screen, so that I can pick a colour theme (a v1.1.0 feature).
 
 Context: found in a code review of v1.1.0 (commit c286f5e, theme picker). Checked in Chromium with emulated viewports:
