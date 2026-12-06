@@ -2,7 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 // Own port, not 5173: the developer's `npm run dev` or `npm run tauri dev` may hold that one.
 const port = 5180
-const url = `http://localhost:${port}`
+// 127.0.0.1, not localhost: Vite binds [::1] for localhost, so a busy IPv4 port went unnoticed.
+const url = `http://127.0.0.1:${port}`
 
 export default defineConfig({
   // Vitest collects *.test.* and *.spec.*, so e2e files use *.e2e.ts and the runners never overlap.
@@ -16,7 +17,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     // --strictPort plus no reuse: a busy port stops the run instead of testing a server it did not start.
-    command: `npm run dev -- --port ${port} --strictPort`,
+    command: `npm run dev -- --host 127.0.0.1 --port ${port} --strictPort`,
     url,
     reuseExistingServer: false,
   },
