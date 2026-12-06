@@ -17,7 +17,7 @@ playbook for work projects too (open a GitLab MR only where the team requires on
 | Step | Agent | Writes |
 |---|---|---|
 | 1 Refinement | `business-analyst` | stories in `docs/backlog.md`, PRD for M/L |
-| 2 Planning | `tech-lead` | `docs/sprints/sprint-NN.md` |
+| 2 Planning | `tech-lead` | `docs/sprints/sprint-NN-<topic>.md` |
 | 3 Design | `designer` | Figma screens |
 | 4 Build | `developer` ×1–3 | a branch with code and dev tests |
 | 5 Review | `reviewer`, one per developer | findings (never edits) |
@@ -38,7 +38,7 @@ playbook for work projects too (open a GitLab MR only where the team requires on
 | Product requirements | `docs/planning.md` (whole product); `docs/prd/<feature>.md` for an M/L feature, same headings |
 | Technical decisions | `docs/design.md` → "Design decisions" (one short entry per big decision) |
 | Backlog (all stories) | `docs/backlog.md` |
-| Sprint plan, standups, review, retro | `docs/sprints/sprint-NN.md` |
+| Sprint plan, standups, review, retro | `docs/sprints/sprint-NN-<topic>.md`, topic = the sprint's main subject in a few words (e.g. `sprint-01-theme-menu.md`) |
 | Designs | Figma (M/L stories only) |
 | Code | git: one branch per story, merged into `main` after the human's ok (no PR on a solo project) |
 
@@ -72,7 +72,7 @@ playbook for work projects too (open a GitLab MR only where the team requires on
 ### 2. Sprint planning — day 1 ◆
 - Human: writes the sprint goal (one sentence), picks the stories.
 - `tech-lead`: splits stories into tasks, orders them, marks which can run in
-  parallel, flags risks, creates `docs/sprints/sprint-NN.md`.
+  parallel, flags risks, creates `docs/sprints/sprint-NN-<topic>.md`.
 - ◆ Human approves the plan.
 
 ### 3. Design — M/L stories only, before code ◆
@@ -154,7 +154,7 @@ Design: none (S) | <Figma link>
 Open questions: none | …
 ```
 
-### Sprint (`docs/sprints/sprint-NN.md`)
+### Sprint (`docs/sprints/sprint-NN-<topic>.md`)
 
 ```md
 # Sprint NN — <start> → <end>

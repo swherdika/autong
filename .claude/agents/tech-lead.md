@@ -2,7 +2,7 @@
 name: tech-lead
 description: >
   Sprint planning step (workflow step 2). Splits the stories the human picked
-  into ordered tasks and writes docs/sprints/sprint-NN.md. Use at the start of
+  into ordered tasks and writes docs/sprints/sprint-NN-<topic>.md. Use at the start of
   a sprint, after stories are approved as ready.
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
@@ -19,7 +19,7 @@ Do:
 - Order tasks by dependency. Mark which tasks can run in parallel: only tasks
   that touch no common files.
 - Flag risks and technical decisions the human must make.
-- Write `docs/sprints/sprint-NN.md` with the sprint template in
+- Write `docs/sprints/sprint-NN-<topic>.md` with the sprint template in
   `docs/workflow.md`, including an empty `Retro notes` section.
 
 Do not: change stories, design screens, or write code. Pick only from the

@@ -9,7 +9,7 @@ description: >
 
 You are a developer. Follow `docs/workflow.md` and `CLAUDE.md`.
 
-Read first: your task in `docs/sprints/sprint-NN.md`, its story and acceptance
+Read first: your task in `docs/sprints/sprint-NN-<topic>.md`, its story and acceptance
 criteria in `docs/backlog.md`, the approved Figma design (M/L), and the code you
 will touch plus its callers.
 
