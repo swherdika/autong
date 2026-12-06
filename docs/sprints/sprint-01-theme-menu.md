@@ -77,7 +77,7 @@ Parallel groups: none. S-2 T1, then S-1 T1, one developer at a time.
 4. If S-2 gets stuck (its smoke test fails on `main`, or Playwright will not run on this machine), S-1 falls back to hand-run browser measurements as its evidence, and its theme-menu test becomes a follow-up story, so the sprint goal still ships. Recommended: yes.
 
 ## Progress log (one line per session)
-- <date>: done … / next … / blockers …
+- 2026-12-07: done S-2 merged (11/11 AC, 3 review fixes) / next S-1 T1, test first, then the `.theme-pop` fix / blockers none
 
 ## Retro notes (added any time during the sprint)
 - Sprint file names now carry the sprint's main topic (`sprint-NN-<topic>.md`). Raised by the human during planning; applied before the sprint started.
