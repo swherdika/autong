@@ -107,6 +107,10 @@ playbook for work projects too (open a GitLab MR only where the team requires on
 ### 6. Sprint review + retro — end of sprint, ~20 min ◆
 - During the sprint: whenever the human says "note for retro: …", the
   orchestrator appends it to `Retro notes` in the sprint file.
+- Process changes wait for the retro, so a sprint is judged by the rules it
+  started with. Exception: a step that blocks or wastes time right now is
+  fixed at once and still logged in `Retro notes` as "applied mid-sprint".
+  Outside a sprint (e.g. during Setup), changes apply at once.
 - Orchestrator: summary (shipped, not shipped and why), the retro notes, data
   (which story needed the most rework, where an agent misunderstood), proposed
   process fixes.
