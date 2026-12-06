@@ -228,7 +228,7 @@ button.pill:active { transform: rotate(0deg) translateY(1px); }
 .theme-btn:hover { transform: rotate(-8deg); }
 .theme-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--line); }
 .theme-pop {
-  position: absolute; bottom: 42px; right: 0; z-index: 21;
+  position: absolute; bottom: 42px; left: 0; z-index: 21;
   width: 150px; padding: 8px;
   display: flex; flex-direction: column; gap: 4px;
   background: var(--card); border: 2.5px solid var(--line);
