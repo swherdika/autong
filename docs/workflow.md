@@ -2,12 +2,13 @@
 
 How work moves from idea to merged code. One human (Dika) and a small team of
 AI agents. Being trialled on Autong first; if it works, this file is the
-playbook for work projects too (GitLab: read "PR" as "MR").
+playbook for work projects too (open a GitLab MR only where the team requires one).
 
 ## Roles
 
 - **Human — Product Owner + reviewer.** Owns the *why* and every decision:
-  priorities, scope, trade-offs, "does this feel right", approvals, merges.
+  priorities, scope, trade-offs, "does this feel right", and the ok before
+  anything is merged.
 - **Orchestrator — the main Claude session.** Talks to the human, runs the
   gates, sends work to the role agents, checks what they return before
   reporting it, and keeps the sprint file up to date.
@@ -39,7 +40,7 @@ playbook for work projects too (GitLab: read "PR" as "MR").
 | Backlog (all stories) | `docs/backlog.md` |
 | Sprint plan, standups, review, retro | `docs/sprints/sprint-NN.md` |
 | Designs | Figma (M/L stories only) |
-| Code | git: one branch + one PR per story |
+| Code | git: one branch per story, merged into `main` after the human's ok (no PR on a solo project) |
 
 ## Sprint rules
 
@@ -80,7 +81,7 @@ playbook for work projects too (GitLab: read "PR" as "MR").
   and agreed screen widths.
 - Human: picks, reviews the feel, shows a stakeholder if needed.
 - ◆ Human approves the design. S stories skip this; their design is reviewed
-  in the PR.
+  at step 5.
 
 ### 4. Build
 - `developer` (1–3): branch `feat/<story-id>-<name>` or `fix/…`; builds from
@@ -95,11 +96,12 @@ playbook for work projects too (GitLab: read "PR" as "MR").
 - `reviewer` (one per developer, fresh context): `code-review` for
   correctness, `security-audit` in guidance mode on the diff, lint/tests/build,
   a pass/fail per acceptance criterion. It never edits.
-- `developer`: fixes the findings; the orchestrator opens the PR with the AC
-  checklist, evidence and the review result.
+- `developer`: fixes the findings; the orchestrator reports in chat: the AC
+  checklist with evidence, the review result, and the branch's commits.
 - Human: tries it for 5–10 minutes (main path + one odd case) when there is
-  time; at minimum reads the review result and AC evidence. Asks for changes
-  or approves. **The human merges.**
+  time; at minimum reads that report. Asks for changes or says ok.
+- Orchestrator: only after that ok, merges the branch into `main`. Nothing
+  reaches `main` without it.
 - ◆ Merge = story done (passes the Definition of Done).
 
 ### 6. Sprint review + retro — end of sprint, ~20 min ◆
@@ -128,7 +130,7 @@ A story is done when:
 - [ ] Every acceptance criterion is shown to pass.
 - [ ] It matches the approved design in every state (M/L).
 - [ ] Lint, typecheck and tests pass; new logic has a dev test.
-- [ ] The PR is reviewed and merged by the human.
+- [ ] The human approved the review result and the branch is merged.
 - [ ] Backlog status and docs are updated.
 
 ## Templates
