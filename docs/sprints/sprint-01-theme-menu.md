@@ -4,7 +4,7 @@ Goal: Theme menu opens fully on every screen from 320px up
 ## Stories
 Order: S-2, then S-1, one after the other. S-1's test runs on S-2's harness, and S-1's branch starts from `main` after S-2 is merged.
 
-- [ ] S-2 Browser layout tests with Playwright (S) — tasks: T1
+- [x] S-2 Browser layout tests with Playwright (S) — tasks: T1
   - **T1: Playwright harness and smoke test.** One developer session. Branch `feat/S-2-playwright-e2e`. No design, API or app code change. Not split further: one branch per story, and every file below follows from the same config choices.
     - Files:
       - `package.json`, `package-lock.json`: `@playwright/test` as a devDependency; script `"test:e2e": "playwright test"`.

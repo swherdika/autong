@@ -38,7 +38,7 @@ API: none
 Design: none (S)
 Open questions: none
 
-### S-2: Browser layout tests with Playwright — S — in sprint
+### S-2: Browser layout tests with Playwright — S — done
 As a developer (human or agent) changing Autong's UI code, I want a command that loads the app in a real browser at real screen widths and checks its layout, so that layout bugs like S-1 are caught automatically instead of by hand.
 
 Context (checked in the repo on 2026-12-06; tool chosen by the product owner):
