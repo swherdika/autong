@@ -38,7 +38,7 @@ playbook for work projects too (open a GitLab MR only where the team requires on
 | Product requirements | `docs/planning.md` (whole product); `docs/prd/<feature>.md` for an M/L feature, same headings |
 | Technical decisions | `docs/design.md` → "Design decisions" (one short entry per big decision) |
 | Backlog (all stories) | `docs/backlog.md` |
-| Sprint plan, standups, review, retro | `docs/sprints/sprint-NN-<topic>.md`, topic = the sprint's main subject in a few words (e.g. `sprint-01-theme-menu.md`) |
+| Sprint plan, progress log, review, retro | `docs/sprints/sprint-NN-<topic>.md`, topic = the sprint's main subject in a few words (e.g. `sprint-01-theme-menu.md`) |
 | Designs | Figma (M/L stories only) |
 | Code | git: one branch per story, merged into `main` after the human's ok (no PR on a solo project) |
 
@@ -89,7 +89,9 @@ playbook for work projects too (open a GitLab MR only where the team requires on
   commits; runs lint, typecheck and tests. Big technical choice → ask the
   human, then record it in `docs/design.md`.
 - Orchestrator, at the start of every session: reads the sprint file and
-  reports *done / next / blockers* (the standup), and logs it.
+  reports *done / next / blockers*, and adds one line to `Progress log`. Not a
+  meeting: a new session starts with no memory, and this line tells it where
+  the sprint stands.
 - Human: answers blockers and trade-offs. No line-by-line code review here.
 
 ### 5. Dev test, review, merge ◆
@@ -163,7 +165,7 @@ Goal: <one sentence>
 ## Stories
 - [ ] S-<n> <title> — tasks: …
 
-## Standups
+## Progress log (one line per session)
 - <date>: done … / next … / blockers …
 
 ## Retro notes (added any time during the sprint)
