@@ -100,7 +100,7 @@ UI or engine.
 
 - **Engine:** unit tests with Vitest. Cover occurrence edge cases (28/29/30/31-day
   months, leap year Feb, weekly `ceil` boundaries) and total aggregation.
-- **UI:** kept thin so most logic is testable in the engine.
+- **UI behaviour:** no tests yet; kept thin so most logic is testable in the engine.
 - **UI layout:** browser tests with Playwright in `e2e/*.e2e.ts`, run by
   `npm run test:e2e`. Each test opens the app in a fresh headless Chromium at a
   fixed viewport (the narrowest is 320px), waits for the page to load (title,
