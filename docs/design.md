@@ -1,6 +1,6 @@
 # Technical Design
 
-_Last updated: 2026-07-18_
+_Last updated: 2026-12-06_
 
 ## Overview
 
@@ -100,8 +100,14 @@ UI or engine.
 
 - **Engine:** unit tests with Vitest. Cover occurrence edge cases (28/29/30/31-day
   months, leap year Feb, weekly `ceil` boundaries) and total aggregation.
-- **UI:** deferred until the flow stabilizes; kept thin so most logic is testable
-  in the engine.
+- **UI:** kept thin so most logic is testable in the engine.
+- **UI layout:** browser tests with Playwright in `e2e/*.e2e.ts`, run by
+  `npm run test:e2e`. Each test opens the app in a fresh headless Chromium at a
+  fixed viewport (the narrowest is 320px), waits for the page to load (title,
+  wordmark, web fonts) and checks layout in the browser, e.g. that
+  `document.documentElement.scrollWidth` equals `clientWidth` (no horizontal
+  scroll). The run starts its own Vite dev server on port 5180 and stops if that
+  port is busy. Local only, not in CI; `npm run build` type-checks the tests.
 
 ## Design decisions
 
@@ -113,3 +119,4 @@ UI or engine.
 | Money type | Integer Rupiah | No decimal rounding errors |
 | Weekly count | `ceil(daysInMonth / 7)` | Fully fund partial weeks |
 | Storage (v1) | `localStorage` behind an interface | No backend; swappable later |
+| Layout tests | Playwright, Chromium only, local only, its own dev server on port 5180 | Real-browser layout checks at real widths; Chromium matches the Windows desktop engine; CI would only report after deploy; never tests a server it did not start |
