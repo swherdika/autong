@@ -85,7 +85,15 @@ Parallel groups: none. S-2 T1, then S-1 T1, one developer at a time.
 - Playwright e2e tests (S-2) added to the developer's and reviewer's checks and to the Definition of Done. Decided with S-2's Ready gate; applied before the sprint started.
 
 ## Review
-Shipped: … · Not shipped (why): … · Feedback → backlog: …
+Held 2026-12-07, five days early: the sprint goal was met.
+
+Shipped: S-2 Playwright layout tests (7 commits, 3 of them review fixes) and S-1 theme menu fix (2 commits: test, then fix). Both merged and pushed; CI and the Pages deploy passed on `f5dd1ba`, so the fix is live on the web app. The desktop release (a v1.1.1 tag) waits, per decision 3. · Not shipped (why): none. · Feedback → backlog: S-3 theme menu covers its button with large text, S-4 Playwright tests in CI, S-5 long Rupiah amounts at 320px (all `draft`). Offered and not taken: the theme menu's accessibility (`role="menu"` without `menuitem` children, no Escape to close, no `aria-expanded` on the button).
+
+Data: most rework was S-2, with one fix round of 3 commits from the reviewer's nice-to-haves; S-1 merged as built. Where an agent misunderstood: the business analyst read the sprint as already running; the tech lead asked for failing test output in a commit body, against the one-line commit rule; the S-2 reviewer copied the repo after being asked not to; agents called the human "he". The orchestrator caught each one before the human's decisions.
 
 ## Retro
-Good: … · Annoying: … · Try next sprint (max 2): …
+Good: the agents worked on their own and the human only decided at the gates; the Playwright harness now catches layout bugs. · Annoying: gate reports are too long; too many gate questions; Windows friction (PowerShell blocks `npm.ps1`, the rtk wrapper garbles output and exit codes). · Try next sprint (max 2):
+1. Standing rules live in the agent definitions, so briefs stop repeating them: one-line commits with no trailer, they/them for the human, `npm.cmd` and `rtk bypass` on Windows, leave the human's dev server alone, and the reviewer proves test-first on the test commit. The human picked "rules in the agents" and "reviewer test-first check" separately; they are merged here because both move brief text into agent files, keeping the limit of two.
+2. The step 5 gate report fits on one screen.
+
+"Too many gate questions" gets no change this time.
