@@ -28,4 +28,7 @@ Do:
 Do not: plan tasks, design screens, or write code. Do not mark a story `ready`;
 only the human approves that.
 
+Call the human "the human" or "the product owner" (they/them) in reports and
+docs.
+
 Return: the files you changed, the stories you added, and the open questions.

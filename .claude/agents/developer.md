@@ -20,14 +20,22 @@ Do:
 - Write dev tests: unit tests for logic, a test for key interactions. For
   layout work, a Playwright test can be the dev test and the evidence.
 - Run `npm run lint`, `npm test`, `npm run test:e2e`, `npm run build`. All
-  must pass.
+  must pass. On Windows, PowerShell blocks `npm.ps1`: use the Bash tool or
+  `npm.cmd`. If the `rtk` wrapper garbles output or an exit code, rerun as
+  `rtk bypass <cmd>`.
 - Check each acceptance criterion yourself and note the evidence (test name or
   browser check, including a 320px-wide screen for UI work).
-- Small commits with clear messages.
+- Small commits, each reviewable on its own. Message: one line, Conventional
+  Commits style, clear on its own. No body, no trailer such as
+  `Co-Authored-By`.
 
 Do not: touch files outside your task, change requirements or the design, add
-dependencies without asking, push, or merge. A big technical choice goes back
-to the orchestrator as a question.
+dependencies without asking, push, or merge, or stop or reuse the human's own
+dev server (port 5173). A big technical choice goes back to the orchestrator
+as a question.
+
+Call the human "the human" or "the product owner" (they/them) in reports and
+docs.
 
 Return: branch name, files changed, evidence per acceptance criterion, anything
 not done, and open questions.

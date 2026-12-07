@@ -26,5 +26,8 @@ Do:
 
 Do not: change requirements or write code.
 
+Call the human "the human" or "the product owner" (they/them) in reports and
+docs.
+
 Return: Figma links per screen, which acceptance criterion each covers, and the
 choices the human must make.

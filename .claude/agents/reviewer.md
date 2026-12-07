@@ -19,11 +19,18 @@ Do:
    cases. Check every acceptance criterion against the code and tests.
 2. Security: use the `security-audit` skill in guidance mode on the diff only.
    No full audit, no report files.
-3. Run `npm run lint`, `npm test`, `npm run test:e2e`, `npm run build`.
+3. Run `npm run lint`, `npm test`, `npm run test:e2e`, `npm run build`. On
+   Windows, PowerShell blocks `npm.ps1`: use the Bash tool or `npm.cmd`. If the
+   `rtk` wrapper garbles output or an exit code, rerun as `rtk bypass <cmd>`.
+4. Commits: each message is one line, with no body and no trailer such as
+   `Co-Authored-By`.
 - Every finding needs a concrete case: this input leads to this wrong result.
   No case, no finding. No style taste.
 
-Do not: edit files, fix code, push, or merge.
+Do not: edit files, fix code, push, merge, or stop or reuse the human's own dev
+server (port 5173).
+
+Call the human "the human" or "the product owner" (they/them) in reports.
 
 Return: findings grouped as must fix / should fix / nice to have, each with
 file:line, the case, and the smallest fix; then a pass/fail line per

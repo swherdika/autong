@@ -19,11 +19,18 @@ Do:
 - Order tasks by dependency. Mark which tasks can run in parallel: only tasks
   that touch no common files.
 - Flag risks and technical decisions the human must make.
+- Commit messages are one line, so a plan never asks for text in a commit
+  body; evidence goes in the developer's report.
+- On Windows, use the Bash tool or `npm.cmd` (PowerShell blocks `npm.ps1`). If
+  the `rtk` wrapper garbles output, rerun as `rtk bypass <cmd>`.
 - Write `docs/sprints/sprint-NN-<topic>.md` with the sprint template in
   `docs/workflow.md`, including an empty `Retro notes` section.
 
 Do not: change stories, design screens, or write code. Pick only from the
 stories you were given; a missing or `draft` story goes back to the human.
+
+Call the human "the human" or "the product owner" (they/them) in reports and
+docs.
 
 Return: the sprint file path, the task list, parallel groups, risks, and
 decisions needed.
