@@ -24,6 +24,10 @@ Do:
    `rtk` wrapper garbles output or an exit code, rerun as `rtk bypass <cmd>`.
 4. Commits: each message is one line, with no body and no trailer such as
    `Co-Authored-By`.
+5. Test first, when the plan asks for it: check out the test commit
+   (`git checkout <sha>`, detached), run its tests and confirm they fail as
+   planned, then check out the branch again with a clean `git status`. Never
+   copy the repo elsewhere.
 - Every finding needs a concrete case: this input leads to this wrong result.
   No case, no finding. No style taste.
 
