@@ -107,3 +107,28 @@ Process changes (not part of S-2's code; approved and applied on 2026-12-06, bef
 - `.claude/agents/reviewer.md` line 22: add `npm run test:e2e`. The reviewer has a shell, so it can re-run the layout checks itself; this partly answers the Sprint 01 risk that the reviewer cannot measure again.
 - `docs/workflow.md` step 4 ("runs lint, typecheck and tests") and Definition of Done ("Lint, typecheck and tests pass"): say whether "tests" includes the e2e script.
 - `.claude/agents/tech-lead.md` line 17: optionally, plan a layout test task for UI stories.
+
+### S-3: Theme menu covers its button when the toolbar text is large — S — draft
+As a user with large text, I want the theme menu to open beside its button instead of on top of it, so that I can still see which button opened it.
+
+Known (Sprint 01 review, measured by the S-1 reviewer):
+- With 36px toolbar text, injected by `e2e/theme-menu.e2e.ts`, the menu covers the top of the theme button by about 13px at 480px and 720px. With normal text there is a 9px gap.
+- Cause: `.theme-pop` uses `bottom: 42px`, measured from `.theme-wrap`, which stretches to the height of the tallest tool button.
+- The reviewer's suggested fix: `bottom: calc(100% + 10px)`. The test's gap check (`e2e/theme-menu.e2e.ts:91`) treats any overlap as a gap of 0; it would also need to assert `gap >= 0`.
+- Closing still works: a tap outside the menu closes it.
+
+Open questions: to be refined by the business analyst.
+
+### S-4: Run the Playwright tests in CI — S — draft
+As the developer, I want `npm run test:e2e` to run in GitHub Actions, so that a layout bug is caught even when a local run is skipped.
+
+Known: S-2 decision 1 kept the tests local. CI runs only after a merge to `main` and does not block the Pages deploy, and each run downloads the headless shell (about 112 MiB).
+
+Open questions: to be refined by the business analyst. Should a failing run block the deploy? Which browsers?
+
+### S-5: Long Rupiah amounts on a 320px screen — S — draft
+As a user on a small phone, I want long Rupiah amounts to stay readable and on screen, so that I can check my budget at any width.
+
+Known: raised as a follow-up during Sprint 01; not measured yet. The smoke test only loads the sample budget.
+
+Open questions: to be refined by the business analyst. Which amounts count as long?
