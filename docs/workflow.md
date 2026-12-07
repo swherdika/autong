@@ -98,8 +98,9 @@ playbook for work projects too (open a GitLab MR only where the team requires on
 - `reviewer` (one per developer, fresh context): `code-review` for
   correctness, `security-audit` in guidance mode on the diff, lint/tests/build,
   a pass/fail per acceptance criterion. It never edits.
-- `developer`: fixes the findings; the orchestrator reports in chat: the AC
-  checklist with evidence, the review result, and the branch's commits.
+- `developer`: fixes the findings; the orchestrator reports in chat, on one
+  screen: a pass/fail line per AC with its evidence, the review findings, the
+  branch's commits, and the one check the human should do.
 - Human: tries it for 5–10 minutes (main path + one odd case) when there is
   time; at minimum reads that report. Asks for changes or says ok.
 - Orchestrator: only after that ok, merges the branch into `main`. Nothing
