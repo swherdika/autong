@@ -24,7 +24,8 @@ playbook for work projects too (open a GitLab MR only where the team requires on
 | 6 Review + retro | none | the orchestrator summarises |
 
 - **Gates (◆):** no agent moves past a gate without the human's explicit
-  approval in chat.
+  approval in chat. Every gate report fits on one screen: a table, the order,
+  the main risk and the decisions to make. The detail stays in the file.
 - **Handoffs go through files** in `docs/`, never through one agent's summary
   of another's work.
 - **The reviewer is never the author.** It starts with fresh context.
@@ -47,6 +48,9 @@ playbook for work projects too (open a GitLab MR only where the team requires on
 - Timebox: **1 week**. Finished early? Still do review + retro, then start the
   next sprint.
 - Nothing new enters a running sprint. New ideas go to the backlog.
+  Exception: a defect found in a running story's own area may join that story
+  as a new acceptance criterion if the human says so. The story's stop rule
+  still applies, and the change is logged in `Retro notes`.
 - Story size: **S** (small tweak or bug), **M** (a screen or flow), **L** (a
   feature; split it if you can).
 
@@ -88,6 +92,10 @@ playbook for work projects too (open a GitLab MR only where the team requires on
   the design; writes dev tests for logic (unit) and key interactions; small
   commits; runs lint, typecheck, unit tests and e2e tests. Big technical choice → ask the
   human, then record it in `docs/design.md`.
+- Test first, when the plan asks for it: the failing test is committed alone,
+  before the fix. The human may waive it for a one-line CSS fix whose bug was
+  measured once in the browser; the developer and reviewer then measure the fix
+  once instead.
 - Orchestrator, at the start of every session: reads the sprint file and
   reports *done / next / blockers*, and adds one line to `Progress log`. Not a
   meeting: a new session starts with no memory, and this line tells it where

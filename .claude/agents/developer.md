@@ -19,6 +19,8 @@ Do:
   existing components and helpers.
 - Write dev tests: unit tests for logic, a test for key interactions. For
   layout work, a Playwright test can be the dev test and the evidence.
+  Layout tests (width, overflow, overlap) use the worst case, measured: for
+  example the widest glyphs in the app's font, not a guess.
 - Run `npm run lint`, `npm test`, `npm run test:e2e`, `npm run build`. All
   must pass. On Windows, PowerShell blocks `npm.ps1`: use the Bash tool or
   `npm.cmd`. If the `rtk` wrapper garbles output or an exit code, rerun as
