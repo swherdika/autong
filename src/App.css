@@ -312,6 +312,6 @@ button.pill:active { transform: rotate(0deg) translateY(1px); }
   .income { width: 100%; }
   .income input { flex: 1; width: auto; }
   .stats { width: 100%; justify-content: space-between; gap: 12px; }
-  /* 18px fits two 9-digit stats ("Rp-999.999.999" the widest) side by side at 320px */
-  .stat-value { font-size: 18px; }
+  /* 17px fits two 9-digit stats side by side at 320px; the widest is "Rp-500.000.000" (0 and 5 are the widest digits) */
+  .stat-value { font-size: 17px; }
 }
