@@ -111,8 +111,7 @@
 .item-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
 .item-right { display: flex; align-items: center; gap: 10px; }
 .item-calc { font-family: var(--font-hand); font-size: 14px; color: var(--ink-muted); white-space: nowrap; }
-/* 7em holds a 9-digit need; only a longer one (a typo) is cut with an ellipsis instead of widening the page */
-.item-need { font-weight: 700; font-size: 15px; min-width: 96px; max-width: 7em; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-need { font-weight: 700; font-size: 15px; min-width: 96px; text-align: right; white-space: nowrap; }
 
 .solo-row { display: flex; align-items: center; gap: 10px; }
 .solo-id { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
@@ -307,6 +306,8 @@ button.pill:active { transform: rotate(0deg) translateY(1px); }
   /* at 320px a 9-digit money line (amount · ×N · need · ✕) stays out of the card's padding only with these */
   .item-right, .solo-val { gap: 4px; }
   .solo-val .comp-total { font-size: 15px; }
+  /* 7em holds a 9-digit need; only a longer one (a typo) is cut with an ellipsis instead of widening the page */
+  .item-need { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
 
   /* summary: income on its own line, the two stats spread edge-to-edge */
   .income { width: 100%; }
