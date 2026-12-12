@@ -108,7 +108,7 @@ Process changes (not part of S-2's code; approved and applied on 2026-12-06, bef
 - `docs/workflow.md` step 4 ("runs lint, typecheck and tests") and Definition of Done ("Lint, typecheck and tests pass"): say whether "tests" includes the e2e script.
 - `.claude/agents/tech-lead.md` line 17: optionally, plan a layout test task for UI stories.
 
-### S-3: Theme menu covers its button when the toolbar text is large — S — ready
+### S-3: Theme menu covers its button when the toolbar text is large — S — in sprint
 As a user with large text, I want the theme menu to open beside its button instead of on top of it, so that I can still see which button opened it.
 
 Known (Sprint 01 review, measured by the S-1 reviewer; cause re-read in the code on 2026-12-12):
@@ -122,7 +122,6 @@ Known (Sprint 01 review, measured by the S-1 reviewer; cause re-read in the code
 Acceptance criteria
 - Given each case in `e2e/theme-menu.e2e.ts` (320, 360, 375, 380, 363, 720 and 1280px with normal text; 480 and 720px with 36px toolbar text), when the theme menu opens, then the menu's box does not overlap the theme button's box.
 - Given the same cases, then the gap between the menu and the button is at least 4px and at most 16px (open question 1).
-- Given today's CSS (`bottom: 42px`), when the updated test runs, then it fails in the two large-text cases and passes in the others. The test is committed before the fix.
 - Given the fix, then every other check in `e2e/theme-menu.e2e.ts` still passes (menu on screen, four options, select by dot and by label, no sideways scroll), and `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e` pass.
 
 Edge cases:
@@ -133,10 +132,10 @@ Edge cases:
 
 API: none
 Design: none (S)
-Open questions: none. The question below was decided by the product owner on 2026-12-12, with its recommended default.
+Open questions: none. The question below was decided by the product owner on 2026-12-12, with its recommended default. Also decided then: no test change for this fix; the developer and reviewer measure the gap once in the browser.
 1. Gap bound 4–16px? Recommended: yes. 16px is the existing "next to the button" bound from S-1. 4px is the menu's drop shadow (`box-shadow: 4px 4px 0`), so a smaller gap would put the shadow on the button. Today's normal gap is 9px; the suggested fix gives 10px at every text size.
 
-### S-4: Run the Playwright tests in CI, and deploy the web app only after CI passes — S — ready
+### S-4: Run the Playwright tests in CI, and deploy the web app only after CI passes — S — in sprint
 As the product owner, I want every push to `main` to run the layout tests in CI and to reach the live web app only after all CI checks pass, so that a red build never goes live, even when a local run was skipped.
 
 Known (checked in the repo on 2026-12-12):
@@ -183,7 +182,7 @@ Open questions: none. The questions below were decided by the product owner on 2
 1. Browsers in CI? Recommended: Chromium only, headless shell (`npx playwright install --with-deps --only-shell chromium`), the same as local runs and the S-1 decision that Chromium evidence is enough. WebKit (iPhone Safari, the macOS desktop app) has never run here, so its result on today's layout is unknown and a failure would block deploys; a separate story if a bug ever shows up there.
 2. Cache the browser download? Recommended: no. Playwright's CI guide says caching browser binaries "is not recommended": restoring the cache takes about as long as downloading, and the OS packages cannot be cached (https://playwright.dev/docs/ci). Minutes are free on this public repo.
 
-### S-5: Long Rupiah amounts on a 320px screen — S — ready
+### S-5: Long Rupiah amounts on a 320px screen — S — in sprint
 As a user on a small phone, I want long Rupiah amounts to stay readable and on screen, so that I can check my budget at any width.
 
 Known (read in the code on 2026-12-12; nothing measured):
