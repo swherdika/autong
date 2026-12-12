@@ -1,7 +1,7 @@
 name: CI
 
-# Fast quality gate: lint, test, typecheck, and build the web/PWA on every
-# push and PR. The slow multi-OS desktop builds live in release.yml (tag-
+# Fast quality gate: lint, test, typecheck, build the web/PWA and run the
+# Playwright layout tests on every push and PR. The slow multi-OS desktop builds live in release.yml (tag-
 # triggered) so this stays quick.
 
 on:
@@ -40,6 +40,13 @@ jobs:
       # `build` runs `tsc -b && vite build`, so this also typechecks.
       - name: Build (web + PWA)
         run: npm run build
+
+      # Headless shell only, as on a local run; not cached (Playwright's CI guide advises against it).
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Layout tests (e2e)
+        run: npm run test:e2e
 
       - name: Upload PWA build
         uses: actions/upload-artifact@v4
