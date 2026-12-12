@@ -16,11 +16,18 @@ const budgets: Record<string, { income: number; pockets: Pocket[]; stats: [strin
     ],
     stats: ['Rp899.999.999', 'Rp100.000.000'],
   },
-  // The widest summary row: the longest shortfall.
+  // The shortfall the story names.
   B: {
     income: 0,
     pockets: [{ name: 'House', items: [['Mortgage', 999_999_999, 'monthly']] }],
     stats: ['Rp999.999.999', 'Rp-999.999.999'],
+  },
+  // The widest 9-digit amount: in Comic Neue Bold 0 is the widest digit and 5 the widest leading one.
+  // The daily item puts "× 31" in a row with a 9-digit need.
+  C: {
+    income: 0,
+    pockets: [{ name: 'Food', items: [['Meals', 10_000_000, 'daily'], ['Groceries', 190_000_000, 'monthly']] }],
+    stats: ['Rp500.000.000', 'Rp-500.000.000'],
   },
   // A typo with extra zeros: a 13-digit item amount.
   typo: {
@@ -34,7 +41,7 @@ const budgets: Record<string, { income: number; pockets: Pocket[]; stats: [strin
 }
 
 const cases = [
-  ...['A', 'B'].flatMap((budget) => [320, 360, 375, 521, 720].map((width) => ({ budget, width }))),
+  ...['A', 'B', 'C'].flatMap((budget) => [320, 360, 375, 521, 720].map((width) => ({ budget, width }))),
   { budget: 'typo', width: 320 },
 ]
 
