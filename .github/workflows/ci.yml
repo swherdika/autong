@@ -1,8 +1,11 @@
 name: CI
 
-# Fast quality gate: lint, test, typecheck, build the web/PWA and run the
-# Playwright layout tests on every push and PR. The slow multi-OS desktop builds live in release.yml (tag-
-# triggered) so this stays quick.
+# Quality gate and web deploy. On every push to `main`, PR into `main` and
+# manual run: lint, unit tests, typecheck + build, and the Playwright layout
+# tests. Then, on `main` only and only if all of that passed, the same commit is
+# published to GitHub Pages, giving Autong a public URL that's also installable
+# as a PWA (needs the repo's Pages source set to "GitHub Actions", Settings →
+# Pages). The slow multi-OS desktop builds live in release.yml (tag-triggered).
 
 on:
   push:
@@ -11,15 +14,18 @@ on:
     branches: [main]
   workflow_dispatch: # allow manual runs from the Actions tab
 
-# Cancel superseded runs on the same ref to save minutes.
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
 
 jobs:
   web:
     name: Lint · Test · Build (web/PWA)
     runs-on: ubuntu-latest
+    # Cancel superseded runs on the same ref to save minutes. Set on the job,
+    # not the workflow, so a newer push never cancels a Pages publish under way.
+    concurrency:
+      group: ci-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
 
@@ -54,3 +60,46 @@ jobs:
           name: web-dist
           path: dist
           if-no-files-found: error
+
+  deploy:
+    name: Deploy web (GitHub Pages)
+    needs: web
+    # No status function here, so the implicit success() applies: a failed or
+    # cancelled `web` skips the deploy. Never add always(), !cancelled() or failure().
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # Only one Pages deploy at a time; don't cancel an in-progress publish.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (Pages base path)
+        run: npm run build
+        env:
+          VITE_BASE: /autong/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
