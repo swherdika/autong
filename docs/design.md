@@ -1,6 +1,6 @@
 # Technical Design
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-12_
 
 ## Overview
 
@@ -107,7 +107,9 @@ UI or engine.
   wordmark, web fonts) and checks layout in the browser, e.g. that
   `document.documentElement.scrollWidth` equals `clientWidth` (no horizontal
   scroll). The run starts its own Vite dev server on port 5180 and stops if that
-  port is busy. Local only, not in CI; `npm run build` type-checks the tests.
+  port is busy. They run locally and in CI (`ci.yml`, Chromium headless shell on
+  Ubuntu), and the GitHub Pages deploy waits for every CI check to pass;
+  `npm run build` type-checks the tests.
 
 ## Design decisions
 
@@ -119,4 +121,5 @@ UI or engine.
 | Money type | Integer Rupiah | No decimal rounding errors |
 | Weekly count | `ceil(daysInMonth / 7)` | Fully fund partial weeks |
 | Storage (v1) | `localStorage` behind an interface | No backend; swappable later |
-| Layout tests | Playwright, Chromium only, local only, its own dev server on port 5180 | Real-browser layout checks at real widths; Chromium matches the Windows desktop engine; CI would only report after deploy; never tests a server it did not start |
+| Layout tests | Playwright, Chromium only, locally and in CI, its own dev server on port 5180 | Real-browser layout checks at real widths; Chromium matches the Windows desktop engine; never tests a server it did not start |
+| Web deploy gate | One workflow, `ci.yml`: a `deploy` job with `needs: web` and `if: github.ref == 'refs/heads/main'`; concurrency on each job (`web` cancels older runs, `pages` never cancels a publish) | A red or cancelled CI run deploys nothing, and the deployed commit is the one CI tested (no `workflow_run`, which checks out the latest default-branch commit); a newer push never cancels a publish under way |

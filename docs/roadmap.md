@@ -46,7 +46,7 @@ Stop re-typing your budget every payday. No backend, no database.
 - [x] Responsive layout / mobile-friendly UI
 - [x] PWA (installable) — the cheapest path to "it's on my phone"
 - [x] Web deployed to GitHub Pages — live at
-      https://swherdika.github.io/autong/ (installable PWA, `deploy-pages.yml`)
+      https://swherdika.github.io/autong/ (installable PWA, `ci.yml`)
 - [x] Desktop (Tauri) — Windows / macOS (universal) / Linux installers built
       by `release.yml` on a version tag, published as a GitHub Release
 - [ ] _Deferred (post-v1):_ Android (Capacitor, buildable on Windows) and
