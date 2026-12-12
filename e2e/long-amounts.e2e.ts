@@ -79,6 +79,10 @@ for (const { budget, width } of cases) {
       }
       // A shown amount's box is its text; a field's or control's box is the element.
       const box = (el: Element) => (el.matches(shown) ? text(el) : el).getBoundingClientRect()
+      const past = (el: Element, r: DOMRect, what: string, left: number, right: number) => {
+        if (r.left < left - 0.5) out.push(`${label(el)} ${Math.ceil(left - r.left)}px past the left of ${what}`)
+        if (r.right > right + 0.5) out.push(`${label(el)} ${Math.ceil(r.right - right)}px past the right of ${what}`)
+      }
       const amounts = [...document.querySelectorAll(`#income, .amount-input, ${shown}`)]
 
       // AC 2: shown in full, inside its card and the viewport (horizontally; the list scrolls vertically).
@@ -93,12 +97,8 @@ for (const { budget, width } of cases) {
         const holder = el.closest('.card, .summary')
         if (!holder) throw new Error(`${label(el)} is in no .card or .summary`)
         const h = holder.getBoundingClientRect()
-        const past = (what: string, left: number, right: number) => {
-          if (r.left < left - 0.5) out.push(`${label(el)} ${Math.ceil(left - r.left)}px past the left of ${what}`)
-          if (r.right > right + 0.5) out.push(`${label(el)} ${Math.ceil(r.right - right)}px past the right of ${what}`)
-        }
-        past(`.${holder.classList[0]}`, h.left, h.right)
-        past('the viewport', 0, clientWidth)
+        past(el, r, `.${holder.classList[0]}`, h.left, h.right)
+        past(el, r, 'the viewport', 0, clientWidth)
       }
 
       // AC 3: no amount overlaps another control in its row, and the two stats do not overlap.
@@ -116,6 +116,18 @@ for (const { budget, width } of cases) {
             if (px) out.push(`${label(a)} overlaps ${label(other)} by ${px}px`)
           }
         })
+      }
+
+      // AC 6: every control in a pocket's rows lies inside its card's content box (horizontally), not in its padding.
+      const pocketControls = ':is(.item, .solo-row, .comp-head) :is(.name-input, .item-name-input, .pill, .amount-input, .item-calc, .item-need, .comp-total, .del)'
+      for (const el of document.querySelectorAll(pocketControls)) {
+        const card = el.closest('.card')!
+        const c = card.getBoundingClientRect()
+        const s = getComputedStyle(card)
+        const left = c.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft)
+        const right = c.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight)
+        const name = card.querySelector<HTMLInputElement>('.name-input')!.value
+        past(el, el.getBoundingClientRect(), `the "${name}" card's content box`, left, right)
       }
       return out
     }, budget === 'typo')
