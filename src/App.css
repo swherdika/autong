@@ -111,7 +111,8 @@
 .item-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
 .item-right { display: flex; align-items: center; gap: 10px; }
 .item-calc { font-family: var(--font-hand); font-size: 14px; color: var(--ink-muted); white-space: nowrap; }
-.item-need { font-weight: 700; font-size: 15px; min-width: 96px; text-align: right; white-space: nowrap; }
+/* 7em holds a 9-digit need; only a longer one (a typo) is cut with an ellipsis instead of widening the page */
+.item-need { font-weight: 700; font-size: 15px; min-width: 96px; max-width: 7em; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .solo-row { display: flex; align-items: center; gap: 10px; }
 .solo-id { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
@@ -267,9 +268,10 @@ button.pill:active { transform: rotate(0deg) translateY(1px); }
 .income input:focus { outline: none; background: #fff; box-shadow: 2px 2px 0 var(--line); }
 
 .stats { display: flex; gap: 26px; }
-.stat { text-align: right; }
+.stat { text-align: right; min-width: 0; }
 .stat-label { font-family: var(--font-hand); font-size: 15px; color: var(--ink-soft); }
-.stat-value { font-weight: 700; font-size: 22px; line-height: 1.1; }
+/* one line, so "Rp-" never breaks from its digits; only an amount past 9 digits (a typo) gets an ellipsis */
+.stat-value { font-weight: 700; font-size: 22px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stat-value.pos { color: var(--success); }
 .stat-value.neg { color: var(--danger); }
 .stat-value.zero { color: var(--gold); }
@@ -305,5 +307,7 @@ button.pill:active { transform: rotate(0deg) translateY(1px); }
   /* summary: income on its own line, the two stats spread edge-to-edge */
   .income { width: 100%; }
   .income input { flex: 1; width: auto; }
-  .stats { width: 100%; justify-content: space-between; gap: 16px; }
+  .stats { width: 100%; justify-content: space-between; gap: 12px; }
+  /* 18px fits two 9-digit stats ("Rp-999.999.999" the widest) side by side at 320px */
+  .stat-value { font-size: 18px; }
 }
