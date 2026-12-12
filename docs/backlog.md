@@ -135,7 +135,7 @@ Design: none (S)
 Open questions: none. The question below was decided by the product owner on 2026-12-12, with its recommended default. Also decided then: no test change for this fix; the developer and reviewer measure the gap once in the browser.
 1. Gap bound 4–16px? Recommended: yes. 16px is the existing "next to the button" bound from S-1. 4px is the menu's drop shadow (`box-shadow: 4px 4px 0`), so a smaller gap would put the shadow on the button. Today's normal gap is 9px; the suggested fix gives 10px at every text size.
 
-### S-4: Run the Playwright tests in CI, and deploy the web app only after CI passes — S — in sprint
+### S-4: Run the Playwright tests in CI, and deploy the web app only after CI passes — S — done
 As the product owner, I want every push to `main` to run the layout tests in CI and to reach the live web app only after all CI checks pass, so that a red build never goes live, even when a local run was skipped.
 
 Known (checked in the repo on 2026-12-12):

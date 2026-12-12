@@ -4,7 +4,7 @@ Goal: CI guards the live web app, and the layout holds up with large text and lo
 ## Stories
 Order: S-4 T1, S-3 and S-5 T1 start together, each in its own worktree. S-4 merges first, so S-3 and S-5 reach `main` through the new CI gate. S-5 T2 starts after S-3 is merged: both edit `src/App.css`.
 
-- [ ] S-4 Run the Playwright tests in CI, and deploy the web app only after CI passes (S) — tasks: T1, T2, T3
+- [x] S-4 Run the Playwright tests in CI, and deploy the web app only after CI passes (S) — tasks: T1, T2, T3
   - **T1: Run e2e in CI and gate the Pages deploy on it.** Developer, one session. Branch `feat/S-4-ci-e2e-deploy-gate`. No app or test code change.
     - Files:
       - `.github/workflows/ci.yml`:
