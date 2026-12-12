@@ -108,7 +108,7 @@ Process changes (not part of S-2's code; approved and applied on 2026-12-06, bef
 - `docs/workflow.md` step 4 ("runs lint, typecheck and tests") and Definition of Done ("Lint, typecheck and tests pass"): say whether "tests" includes the e2e script.
 - `.claude/agents/tech-lead.md` line 17: optionally, plan a layout test task for UI stories.
 
-### S-3: Theme menu covers its button when the toolbar text is large — S — in sprint
+### S-3: Theme menu covers its button when the toolbar text is large — S — done
 As a user with large text, I want the theme menu to open beside its button instead of on top of it, so that I can still see which button opened it.
 
 Known (Sprint 01 review, measured by the S-1 reviewer; cause re-read in the code on 2026-12-12):

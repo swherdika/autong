@@ -36,18 +36,18 @@ Order: S-4 T1, S-3 and S-5 T1 start together, each in its own worktree. S-4 merg
     - AC 6: `gh workflow run ci.yml --ref main`: `web`, then `deploy` (republishes the same commit).
     - If any of these fails, the live site stays on the last good commit (the gate can only remove deploys); fix forward on a new branch.
   - Evidence per acceptance criterion:
-    | AC | Evidence |
-    |---|---|
-    | 1 e2e in CI, every test listed | T2 step 2 run log |
-    | 2 Failing e2e fails CI, names test and width | T2 step 4 run log |
-    | 3 Green CI deploys the tested commit | T3: run sha = deployment sha = `main` |
-    | 4 Red or cancelled CI deploys nothing | T2 steps 3–5; the reviewer checks `needs: web` and an `if` with no status function |
-    | 5 Two close pushes end on the newer commit, publish not cancelled | T3 docs-commit push; the reviewer checks concurrency sits on the jobs, not the workflow |
-    | 6 Manual run checks first | T3 dispatch on `main`; T2 step 2 for a branch |
-    | 7 Docs updated, `release.yml` unchanged, local e2e as before | The diff; T1's local run |
+    | AC | Evidence | Result (2026-12-12) |
+    |---|---|---|
+    | 1 e2e in CI, every test listed | T2 step 2 run log | Pass: run 48972533394, 11 e2e passed on Linux |
+    | 2 Failing e2e fails CI, names test and width | T2 step 4 run log | Pass: run 48972610130, "no horizontal scroll at 320px", Expected 320, Received 400 |
+    | 3 Green CI deploys the tested commit | T3: run sha = deployment sha = `main` | Pass: run 48974202701 tested and deployed c1532e6 |
+    | 4 Red or cancelled CI deploys nothing | T2 steps 3–5; the reviewer checks `needs: web` and an `if` with no status function | Pass: cancelled run 48972537399 (deploy 0 steps) and red run 48972610130 (deploy skipped); newest deployment stayed 6a238ba |
+    | 5 Two close pushes end on the newer commit, publish not cancelled | T3 docs-commit push; the reviewer checks concurrency sits on the jobs, not the workflow | Pass: c4d4777 pushed while c1532e6's deploy ran; that deploy succeeded, then c4d4777 deployed (run 48974287276) |
+    | 6 Manual run checks first | T3 dispatch on `main`; T2 step 2 for a branch | Pass: run 48974454042 on `main`, `web` then `deploy` |
+    | 7 Docs updated, `release.yml` unchanged, local e2e as before | The diff; T1's local run | Pass: reviewer; e2e 11/11 locally |
   - Step 5 check for the human: the red run's graph in the Actions tab (`web` failed, `deploy` skipped).
 
-- [ ] S-3 Theme menu covers its button when the toolbar text is large (S) — tasks: T1
+- [x] S-3 Theme menu covers its button when the toolbar text is large (S) — tasks: T1
   - One developer, one session, branch `fix/S-3-theme-menu-large-text`. No design task (S), no API task.
   - No test change: the product owner dropped test-first for this one-line fix (2026-12-12). `e2e/theme-menu.e2e.ts` stays as it is.
   - **T1: Fix.** File: `src/App.css`, the `.theme-wrap` and `.theme-pop` rules (lines 223–236) only.
@@ -102,6 +102,7 @@ Parallel groups:
 
 ## Progress log (one line per session)
 - 2026-12-12: done plan approved (S-3 without test-first; decisions 1 and 2 as recommended) / next S-4 T1, S-3 T1, S-5 T1 in parallel / blockers none
+- 2026-12-12: done S-4 merged (7/7 AC on GitHub), S-3 merged (3/3 AC, gap 10px), S-5 T1 test committed (4 of 11 red, only the summary stats) / next S-5 T2 CSS fix / blockers the human's call on S-5's extra one-line check
 
 ## Retro notes (added any time during the sprint)
 
