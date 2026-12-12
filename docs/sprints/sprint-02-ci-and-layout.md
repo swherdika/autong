@@ -75,6 +75,10 @@ Order: S-4 T1, S-3 and S-5 T1 start together, each in its own worktree. S-4 merg
     - Stop rule (the story's "may grow to M"): S covers changes to existing rules in `src/App.css` that keep every element in its current row and order: font size, width, gap, `min-width`, overflow and ellipsis on long amounts. Stop and report, with T1's measurements and the options, if the fix needs any of these: a stat, the income field or an amount moved to another line or position (e.g. the two stats stacked); a markup change in `src/App.tsx`; a change to the amount format. Also stop if the test is still red at the end of the session. The human then decides: accept the change as S and judge the look at step 5, or make it M with a design step.
     - Not a fix: `overflow-x: hidden` or `clip` on `html`, `body`, `.app` or `.list`. It hides the scroll without fitting the amounts, and it would blind S-2's smoke test.
     - Leave a few px of room on tight fits (e.g. 9 digits in the 96px `.amount-input`): CI renders on Linux, where text can be a pixel or two wider or narrower than on Windows.
+  - T2 result (2026-12-12, commit ea13f2e): 22/22 e2e green on Windows and on Linux CI (run 48975537355). Summary stats drop to 18px at 520px and below; amounts past 9 digits get an ellipsis.
+  - **T3: Pocket rows inside the card (AC 6, added by the product owner on 2026-12-12).** Same branch; first rebase it on `main`.
+    - Test first: add the AC 6 check to `e2e/long-amounts.e2e.ts` (each control in `.item`, `.solo-row` and `.comp-head` inside its `.card`'s content box, budgets A and B, all five widths), run it, record what fails, commit the test alone.
+    - Fix: `src/App.css`, the pocket and item row rules only. T2's stop rule applies, and so does its rule against hiding overflow.
   - Evidence: T1's red output and T2's green `npm run test:e2e` run, test names per AC; lint, unit tests and build pass.
   - Step 5 check for the human: Chrome device mode at 320px, type a 9-digit income and a 9-digit item amount, look at the summary and that row.
 

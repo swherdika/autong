@@ -201,6 +201,7 @@ Acceptance criteria
 - Given the same budget and widths, then no amount overlaps another control in its row (name field, frequency pill, `× N`, the ✕ delete button).
 - Given an amount longer than the bound (a typo with extra zeros, 13 digits), at 320px, then the page still has no horizontal scroll; the amount need not be fully readable.
 - Given today's CSS, the new Playwright test is committed first and its result is recorded: it fails where the layout breaks today. If it passes everywhere, no CSS changes and the test stays as a guard. Then `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e` pass.
+- Given the same budget and widths, then every control in a pocket's rows (name field, frequency pill, amount, `× N`, need, the ✕ delete button) lies inside its card's content box, not in its padding. Added by the product owner on 2026-12-12, during the sprint: S-5 T2 found that at 320px a one-item pocket with a 9-digit total pushes ✕ 8px past the card's edge, and 9-digit item rows run 10–16px into the card's padding. Both were already on `main` before S-5.
 
 Edge cases:
 - Shortfall: "remaining" adds a minus sign; the bound includes it. The format itself (`Rp-`, dot separators) stays as it is.
