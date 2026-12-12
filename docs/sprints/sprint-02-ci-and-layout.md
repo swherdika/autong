@@ -57,7 +57,7 @@ Order: S-4 T1, S-3 and S-5 T1 start together, each in its own worktree. S-4 merg
   - Evidence: a one-off measurement in the browser, not committed: the signed gap between menu and button with the export and import text at 15, 22 and 36px, before and after the fix (AC 1, 2); `npm run test:e2e` still passes (AC 3); lint, unit tests and build pass.
   - Step 5 check for the human: open the theme menu with a large minimum font size (Chrome Settings → Appearance → Customize fonts) and look at where it sits.
 
-- [ ] S-5 Long Rupiah amounts on a 320px screen (S) — tasks: T1, T2
+- [x] S-5 Long Rupiah amounts on a 320px screen (S) — tasks: T1, T2, T3
   - One developer, branch `fix/S-5-long-amounts-320`. T1 and T2 may be separate sessions; the branch carries the work.
   - **T1: Failing test first, which is also the measurement.** File: `e2e/long-amounts.e2e.ts` (new), nothing else.
     - Fixed date: `page.clock.setFixedTime(…)` before `page.goto`, e.g. a day in August 2026 (31 days: daily × 31, weekly × 5), so needs never change with today's date.
@@ -70,15 +70,17 @@ Order: S-4 T1, S-3 and S-5 T1 start together, each in its own worktree. S-4 merg
       - AC 3: in each `.item`, `.solo-row`, `.comp-head`, no amount box overlaps another control (name input, pill, `.item-calc`, `.del`); the two stats do not overlap each other.
       - Collect every problem into one list per test, as `e2e/theme-menu.e2e.ts` does, so one run shows the whole picture.
     - Commit the test alone. The developer's report lists what fails: element, width, budget, by how many px. That data feeds the stop rule below. If everything passes, S-5 ends here: no CSS change, and the test stays as a guard (AC 5).
-  - T1 result (2026-12-12, commit 944aab4): 4 of 11 tests red, only the summary stats. Budget A at 320px: "remaining" 22px past `.summary`, page scrolls 7px. Budget B at 320 and 360px: `Rp-999.999.999` breaks onto 2 lines. Typo at 320px: page scrolls 96px. Item rows fit 9 digits. T1 added a check the plan did not list: a shown amount stays on one line, so `Rp-` cannot break from its digits. The product owner kept it as part of AC 2 (2026-12-12).
+  - T1 result (2026-12-12, commit 6efc9ad after the rebase; first 944aab4): 4 of 11 tests red, only the summary stats. Budget A at 320px: "remaining" 22px past `.summary`, page scrolls 7px. Budget B at 320 and 360px: `Rp-999.999.999` breaks onto 2 lines. Typo at 320px: page scrolls 96px. Item rows fit 9 digits. T1 added a check the plan did not list: a shown amount stays on one line, so `Rp-` cannot break from its digits. The product owner kept it as part of AC 2 (2026-12-12).
   - **T2: Fix.** Starts after S-3 is merged: first rebase the branch on `main` (no conflict: T1 only adds a file). File: `src/App.css`, the amount and summary rules (lines 104–140 and 260–309) only.
     - Stop rule (the story's "may grow to M"): S covers changes to existing rules in `src/App.css` that keep every element in its current row and order: font size, width, gap, `min-width`, overflow and ellipsis on long amounts. Stop and report, with T1's measurements and the options, if the fix needs any of these: a stat, the income field or an amount moved to another line or position (e.g. the two stats stacked); a markup change in `src/App.tsx`; a change to the amount format. Also stop if the test is still red at the end of the session. The human then decides: accept the change as S and judge the look at step 5, or make it M with a design step.
     - Not a fix: `overflow-x: hidden` or `clip` on `html`, `body`, `.app` or `.list`. It hides the scroll without fitting the amounts, and it would blind S-2's smoke test.
     - Leave a few px of room on tight fits (e.g. 9 digits in the 96px `.amount-input`): CI renders on Linux, where text can be a pixel or two wider or narrower than on Windows.
-  - T2 result (2026-12-12, commit ea13f2e): 22/22 e2e green on Windows and on Linux CI (run 48975537355). Summary stats drop to 18px at 520px and below; amounts past 9 digits get an ellipsis.
+  - T2 result (2026-12-12, commit d091c39 after the rebase; first ea13f2e): 22/22 e2e green on Windows and on Linux CI (run 48975537355). Summary stats drop to 18px at 520px and below; amounts past 9 digits get an ellipsis.
   - **T3: Pocket rows inside the card (AC 6, added by the product owner on 2026-12-12).** Same branch; first rebase it on `main`.
     - Test first: add the AC 6 check to `e2e/long-amounts.e2e.ts` (each control in `.item`, `.solo-row` and `.comp-head` inside its `.card`'s content box, budgets A and B, all five widths), run it, record what fails, commit the test alone.
     - Fix: `src/App.css`, the pocket and item row rules only. T2's stop rule applies, and so does its rule against hiding overflow.
+  - T3 result (2026-12-12): test 3252c32 red in 2 of 11 tests, 320px only: ✕ 7–27px past the content box. Fix add6231: 4px gaps in the money row and a 15px one-item pocket total at 520px and below.
+  - Review fix (2026-12-12): the reviewer found `0` is the widest digit, so `Rp500.000.000` was cut by 2px at 320px; budget B could not see it. Test 4a2ba2a adds budget C (`Rp500.000.000` / `Rp-500.000.000`, a daily `× 31` row), red at 320px only. Fix fabb500: summary stats 17px at 520px and below (9px spare). Fix b9f69cd: the `.item-need` ellipsis applies only at 520px and below, so a 10-digit need shows in full on wider screens, as before. Final: 27/27 e2e on Windows and on Linux CI (run 48989331067). Not fixed: a typo in a one-item pocket puts ✕ on the card's border (AC 4 allows it); the widest daily 9-digit need leaves about 2.9px, computed, not tested.
   - Evidence: T1's red output and T2's green `npm run test:e2e` run, test names per AC; lint, unit tests and build pass.
   - Step 5 check for the human: Chrome device mode at 320px, type a 9-digit income and a 9-digit item amount, look at the summary and that row.
 
@@ -108,8 +110,11 @@ Parallel groups:
 ## Progress log (one line per session)
 - 2026-12-12: done plan approved (S-3 without test-first; decisions 1 and 2 as recommended) / next S-4 T1, S-3 T1, S-5 T1 in parallel / blockers none
 - 2026-12-12: done S-4 merged (7/7 AC on GitHub), S-3 merged (3/3 AC, gap 10px), S-5 T1 test committed (4 of 11 red, only the summary stats) / next S-5 T2 CSS fix / blockers the human's call on S-5's extra one-line check
+- 2026-12-12: done S-5 T2, T3 (AC 6) and the review fix, merged (6/6 AC, 27/27 e2e on Linux CI) / next sprint 02 review and retro / blockers none
 
 ## Retro notes (added any time during the sprint)
+- Applied mid-sprint: S-5 AC 6 (pocket rows inside the card) and task T3, added by the product owner on 2026-12-12 after T2 found ✕ pushed out of the card at 320px.
+- The test budgets used only the digit 9, but `0` is the widest digit in Comic Neue Bold; the reviewer caught a 2px clip the test could not see. Width tests need the widest glyphs, measured, not assumed.
 
 ## Review
 

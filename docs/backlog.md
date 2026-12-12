@@ -182,7 +182,7 @@ Open questions: none. The questions below were decided by the product owner on 2
 1. Browsers in CI? Recommended: Chromium only, headless shell (`npx playwright install --with-deps --only-shell chromium`), the same as local runs and the S-1 decision that Chromium evidence is enough. WebKit (iPhone Safari, the macOS desktop app) has never run here, so its result on today's layout is unknown and a failure would block deploys; a separate story if a bug ever shows up there.
 2. Cache the browser download? Recommended: no. Playwright's CI guide says caching browser binaries "is not recommended": restoring the cache takes about as long as downloading, and the OS packages cannot be cached (https://playwright.dev/docs/ci). Minutes are free on this public repo.
 
-### S-5: Long Rupiah amounts on a 320px screen — S — in sprint
+### S-5: Long Rupiah amounts on a 320px screen — S — done
 As a user on a small phone, I want long Rupiah amounts to stay readable and on screen, so that I can check my budget at any width.
 
 Known (read in the code on 2026-12-12; nothing measured):
