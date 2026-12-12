@@ -108,27 +108,116 @@ Process changes (not part of S-2's code; approved and applied on 2026-12-06, bef
 - `docs/workflow.md` step 4 ("runs lint, typecheck and tests") and Definition of Done ("Lint, typecheck and tests pass"): say whether "tests" includes the e2e script.
 - `.claude/agents/tech-lead.md` line 17: optionally, plan a layout test task for UI stories.
 
-### S-3: Theme menu covers its button when the toolbar text is large — S — draft
+### S-3: Theme menu covers its button when the toolbar text is large — S — ready
 As a user with large text, I want the theme menu to open beside its button instead of on top of it, so that I can still see which button opened it.
 
-Known (Sprint 01 review, measured by the S-1 reviewer):
+Known (Sprint 01 review, measured by the S-1 reviewer; cause re-read in the code on 2026-12-12):
 - With 36px toolbar text, injected by `e2e/theme-menu.e2e.ts`, the menu covers the top of the theme button by about 13px at 480px and 720px. With normal text there is a 9px gap.
-- Cause: `.theme-pop` uses `bottom: 42px`, measured from `.theme-wrap`, which stretches to the height of the tallest tool button.
-- The reviewer's suggested fix: `bottom: calc(100% + 10px)`. The test's gap check (`e2e/theme-menu.e2e.ts:91`) treats any overlap as a gap of 0; it would also need to assert `gap >= 0`.
+- Cause: `.theme-pop` sits at `bottom: 42px` from `.theme-wrap` (`src/App.css`). `.theme-wrap` is a flex item of `.tools`, so it stretches to the tallest tool button, while the 32px theme button stays at its top. Larger text makes the export and import buttons taller, so the menu's bottom edge moves down onto the theme button.
+- The test misses it: its gap check (`e2e/theme-menu.e2e.ts:91`) turns an overlap into a gap of 0, which passes `<= 16`.
+- The reviewer's suggested fix: `bottom: calc(100% + 10px)`. The fix is the developer's choice.
+- Measured on 2026-12-12 (dev server, only the export and import text enlarged): the gap is 9px at 15px text and 2px at 20px; the menu starts to cover the button at 22px (the buttons grow to 43px) and covers 20px of it at 36px. Browser page zoom scales everything and does not cause it; text-only scaling does (Chrome Android text scaling, Firefox "Zoom Text Only", a large minimum font size). The product owner judged it minor but cheap to fix and kept it.
 - Closing still works: a tap outside the menu closes it.
 
-Open questions: to be refined by the business analyst.
+Acceptance criteria
+- Given each case in `e2e/theme-menu.e2e.ts` (320, 360, 375, 380, 363, 720 and 1280px with normal text; 480 and 720px with 36px toolbar text), when the theme menu opens, then the menu's box does not overlap the theme button's box.
+- Given the same cases, then the gap between the menu and the button is at least 4px and at most 16px (open question 1).
+- Given today's CSS (`bottom: 42px`), when the updated test runs, then it fails in the two large-text cases and passes in the others. The test is committed before the fix.
+- Given the fix, then every other check in `e2e/theme-menu.e2e.ts` still passes (menu on screen, four options, select by dot and by label, no sideways scroll), and `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e` pass.
 
-### S-4: Run the Playwright tests in CI — S — draft
-As the developer, I want `npm run test:e2e` to run in GitHub Actions, so that a layout bug is caught even when a local run is skipped.
+Edge cases:
+- Large text at 320–375px is not covered: with 36px text the `.tools` row itself gets wider than the screen (Sprint 01 risk). That is a different bug; candidate backlog item, not S-3.
+- Where the menu opens (above, below, which side) stays the developer's choice, as in S-1; the human checks the look at step 5.
+- The icon picker (`.icon-pop`, `top: 42px`) uses the same pattern, but its wrapper is not stretched (`.comp-title` centres its items). Not measured; out of scope.
+- Empty, loading, error, long numbers: not applicable (a fixed list of four themes, no data).
 
-Known: S-2 decision 1 kept the tests local. CI runs only after a merge to `main` and does not block the Pages deploy, and each run downloads the headless shell (about 112 MiB).
+API: none
+Design: none (S)
+Open questions: none. The question below was decided by the product owner on 2026-12-12, with its recommended default.
+1. Gap bound 4–16px? Recommended: yes. 16px is the existing "next to the button" bound from S-1. 4px is the menu's drop shadow (`box-shadow: 4px 4px 0`), so a smaller gap would put the shadow on the button. Today's normal gap is 9px; the suggested fix gives 10px at every text size.
 
-Open questions: to be refined by the business analyst. Should a failing run block the deploy? Which browsers?
+### S-4: Run the Playwright tests in CI, and deploy the web app only after CI passes — S — ready
+As the product owner, I want every push to `main` to run the layout tests in CI and to reach the live web app only after all CI checks pass, so that a red build never goes live, even when a local run was skipped.
 
-### S-5: Long Rupiah amounts on a 320px screen — S — draft
+Known (checked in the repo on 2026-12-12):
+- `.github/workflows/ci.yml`: one job on `ubuntu-latest`, Node 22: `npm ci`, lint, `npm test`, `npm run build`, upload `dist`. Runs on a push to `main`, on pull requests into `main`, and by hand. A newer run on the same ref cancels an older one (`cancel-in-progress: true`). No e2e step, no browser install.
+- `.github/workflows/deploy-pages.yml`: on a push to `main` (and by hand) it builds with `VITE_BASE=/autong/` and publishes to Pages, with no link to CI, so a red build still goes live. Pages deploys never cancel each other (`group: pages`, `cancel-in-progress: false`).
+- `playwright.config.ts`: one project (chromium), its own dev server on port 5180, `reporter: 'list'`, `forbidOnly: true`, no retries. Headless runs use Playwright's Chromium headless shell by default (https://playwright.dev/docs/browsers), about 112 MiB on linux64 (S-2).
+- `docs/design.md` says the e2e tests are "Local only, not in CI" (Testing strategy, and the Layout tests row, whose reason "CI would only report after deploy" goes away with this story).
+
+Decisions (product owner, 2026-12-12):
+- The Pages deploy waits for CI to pass.
+- No `dev` branch. Feature branches merge into `main` after the human's ok; `main` is the release line, and every merge to it deploys the web app.
+- Desktop builds stay tag-triggered (`.github/workflows/release.yml`, `v*` tags); out of scope.
+- The repo is public, so Actions minutes on standard runners are free.
+
+Acceptance criteria
+- Given a push to `main`, then CI runs `npm run test:e2e` as well as lint, unit tests and build, and the log lists every e2e test with its result.
+- Given an e2e test fails in CI, then the CI run fails, and the log names the failing test, including its viewport width.
+- Given a push to `main` whose CI run passes, then the Pages deploy runs and publishes exactly the commit CI tested.
+- Given a push to `main` whose CI run fails or is cancelled, then no Pages deploy runs for it, and the live site stays on the last commit that passed.
+- Given two pushes to `main` close together, then the live site ends on the newer commit once its CI passes, and a publish already under way is not cancelled.
+- Given a manual run from the Actions tab, then the checks run first and the deploy follows only if they pass (assumption below).
+- Given the change, then `docs/design.md` (Testing strategy and the Layout tests row) says the e2e tests run in CI and the deploy waits for CI; `release.yml` is unchanged, and `npm run test:e2e` on the human's machine behaves as before.
+
+Edge cases:
+- Wrong commit: a deploy started by the `workflow_run` event checks out "Last commit on default branch", not the commit CI tested, and starts "regardless of the conclusion" of CI unless it checks for `success` (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows). Either can put an untested commit live; the third and fourth criteria guard against both. How the deploy is wired is the tech lead's call.
+- Cancel rule: `ci.yml` cancels an older run when a newer push lands. Whatever the wiring, that rule must not stop a Pages publish already under way.
+- Every CI run is a first start of the dev server: Vite pre-bundles dependencies and may reload the page once (Sprint 01 risk). The tests already wait for the loaded state; a flaky failure now blocks a deploy.
+- Pull requests: CI also runs on pull requests into `main` (none today); a pull request never deploys.
+- Slower release: the site goes live after CI (browser download, OS packages, e2e run) instead of at the same time.
+- Still not caught: the tests run against the dev server, not the Pages build with `/autong/` (S-2 decision 3).
+- Proving "red CI does not deploy" without leaving a broken commit on `main` is the tech lead's call.
+- Empty, loading, error, long numbers, small screens: not applicable (no UI change).
+
+Assumptions:
+- The manual deploy (`workflow_dispatch`) stays, and also runs the checks first, so no path skips CI.
+- No retries in CI, as locally: a flaky test is fixed, not retried. If flakiness blocks deploys, it becomes a backlog item.
+- Approving S-4 approves `--with-deps` installing OS packages on the CI runner (nothing changes in the repo).
+
+Size: S, kept. Two workflow files and one doc; no app code. The deploy gate was folded in by the product owner's decision.
+
+API: none
+Design: none (S)
+Open questions: none. The questions below were decided by the product owner on 2026-12-12, each with its recommended default.
+1. Browsers in CI? Recommended: Chromium only, headless shell (`npx playwright install --with-deps --only-shell chromium`), the same as local runs and the S-1 decision that Chromium evidence is enough. WebKit (iPhone Safari, the macOS desktop app) has never run here, so its result on today's layout is unknown and a failure would block deploys; a separate story if a bug ever shows up there.
+2. Cache the browser download? Recommended: no. Playwright's CI guide says caching browser binaries "is not recommended": restoring the cache takes about as long as downloading, and the OS packages cannot be cached (https://playwright.dev/docs/ci). Minutes are free on this public repo.
+
+### S-5: Long Rupiah amounts on a 320px screen — S — ready
 As a user on a small phone, I want long Rupiah amounts to stay readable and on screen, so that I can check my budget at any width.
 
-Known: raised as a follow-up during Sprint 01; not measured yet. The smoke test only loads the sample budget.
+Known (read in the code on 2026-12-12; nothing measured):
+- Amounts show as `Rp` plus `toLocaleString('id-ID')`, with dots between thousands (`rp()` in `src/App.tsx`): `Rp7.000.000`. A shortfall shows as `Rp-1.500.000`. Input fields show the number without `Rp`.
+- Seven places show an amount (`src/App.tsx`, `src/App.css`, all bold): the income field `#income` (16px; 150px wide, the full row at 520px and below); the summary's "total need" and "remaining" (`.stat-value`, 22px, side by side in `.stats`, which does not wrap); a pocket's total and a one-item pocket's need (`.comp-total`, 18px, `nowrap`); an item's amount (`.amount-input`, 15px, fixed 96px); an item's need (`.item-need`, 15px, `nowrap`, at least 96px).
+- At 320px the summary's content is about 251px wide (320 minus 2×14 page padding, 2×18 card padding, 2×2.5 border), shared by both stats and a 16px gap.
+- A daily item's need is its amount × 28–31, so needs and totals run longer than the amounts typed.
+- The layout switches at 520px (`@media (max-width: 520px)`). At 521px the one-line item rows return with the least room they ever get; from 640px up the page width is capped (`.app`, `max-width: 640px`).
+- Typing has no limit: the inputs keep every digit typed.
 
-Open questions: to be refined by the business analyst. Which amounts count as long?
+Longest realistic amount (open question 1): 9 digits, `Rp999.999.999` (13 characters), and `Rp-999.999.999` (14) for a shortfall. For scale: the highest provincial minimum wage in 2026 is Jakarta's Rp5.729.876 a month (https://ekonomi.bisnis.com/read/20251224/12/1939424/sah-ump-dki-jakarta-2026-naik-617-tembus-rp572-juta), and the sample income is Rp7.000.000; 9 digits cover more than 100 times that.
+
+Acceptance criteria
+- Given a budget where all seven places show a 9-digit amount and "remaining" shows `Rp-999.999.999`, at viewport widths 320, 360, 375, 521 and 720px (open question 2), when the page has loaded (fonts ready), then the document has no horizontal scroll (`scrollWidth` equals `clientWidth`).
+- Given the same budget and widths, then every amount is shown in full: an input's text fits it while not focused (`scrollWidth <= clientWidth`), and a shown amount's box lies inside its card and the viewport.
+- Given the same budget and widths, then no amount overlaps another control in its row (name field, frequency pill, `× N`, the ✕ delete button).
+- Given an amount longer than the bound (a typo with extra zeros, 13 digits), at 320px, then the page still has no horizontal scroll; the amount need not be fully readable.
+- Given today's CSS, the new Playwright test is committed first and its result is recorded: it fails where the layout breaks today. If it passes everywhere, no CSS changes and the test stays as a guard. Then `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e` pass.
+
+Edge cases:
+- Shortfall: "remaining" adds a minus sign; the bound includes it. The format itself (`Rp-`, dot separators) stays as it is.
+- Date: needs depend on the month's length; the test's values must not change with today's date.
+- Empty: a budget with no pockets shows only the summary; its amounts are short.
+- Pocket names: a longer total squeezes the name field (it can shrink to 40px). Names are only covered by the overlap criterion.
+- Typing more than 15 digits loses precision (JavaScript numbers); out of scope.
+- Large text: font sizes are in px; out of scope.
+- Small screens: 320px is the narrowest supported width (S-1 decision). Loading, error: not applicable (local data only).
+
+Assumptions:
+- That it breaks today is a guess from estimated glyph widths (Comic Neue Bold digits about 0.55em, not measured): two 9-digit stats at 22px would need about 150px each, more than the roughly 117px each gets at 320px; the 96px item inputs may clip 9 digits. The test measures it first.
+- If the fix needs a new summary layout rather than a CSS tweak, the story may grow to M with a design step; the developer stops and reports.
+
+API: none
+Design: none (S); the human checks the look at step 5.
+Open questions: none. The questions below were decided by the product owner on 2026-12-12, each with its recommended default.
+1. Longest realistic amount: 9 digits (`Rp999.999.999`)? Recommended: yes, for income, totals and item amounts alike. Beyond it, only "no horizontal scroll" is required (fourth criterion).
+2. Widths: 320, 360, 375, 521, 720px? Recommended: yes. 320 is the narrowest supported width, 360 and 375 are the phone widths S-1 used, 521 is the tightest one-line layout, and 720 is the desktop app's default (wider screens look the same, capped at 640px).
