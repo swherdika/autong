@@ -304,6 +304,10 @@ button.pill:active { transform: rotate(0deg) translateY(1px); }
   .solo-id { flex: 1 1 100%; }
   .solo-val { flex: 1 1 100%; justify-content: flex-end; }
 
+  /* at 320px a 9-digit money line (amount · ×N · need · ✕) stays out of the card's padding only with these */
+  .item-right, .solo-val { gap: 4px; }
+  .solo-val .comp-total { font-size: 15px; }
+
   /* summary: income on its own line, the two stats spread edge-to-edge */
   .income { width: 100%; }
   .income input { flex: 1; width: auto; }
