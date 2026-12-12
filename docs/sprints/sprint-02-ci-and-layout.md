@@ -117,5 +117,15 @@ Parallel groups:
 - The test budgets used only the digit 9, but `0` is the widest digit in Comic Neue Bold; the reviewer caught a 2px clip the test could not see. Width tests need the widest glyphs, measured, not assumed.
 
 ## Review
+Held 2026-12-12, six days early: the sprint goal was met.
+
+Shipped: S-4 e2e in CI and the Pages deploy gated on it (3 commits), S-3 theme menu anchored above its button (1 commit), S-5 long Rupiah amounts at 320px (7 commits: 3 tests, 4 fixes). All merged and live; CI and the Pages deploy passed on `67e16cd`. The desktop release (a v1.1.1 tag) still waits. · Not shipped (why): none. · Feedback → backlog: S-6 CI on every story branch push, S-7 theme menu test misses an overlap, S-8 one-item pocket at 521px and long typos, S-9 deploy job nits (all `draft`).
+
+Data: most rework was S-5, with two extra rounds: AC 6 added mid-sprint (✕ pushed out of the card), then one must-fix from the reviewer (`0` is the widest digit, so `Rp500.000.000` was cut by 2px). S-3 and S-4 merged as built. Where an agent misunderstood: the business analyst and the tech lead took `Rp-999.999.999` as the widest amount without measuring it, and the developer repeated it in a CSS comment; the S-5 reviewer left a `python.exe` running; two e2e runs in parallel worktrees clashed on port 5180; the orchestrator's working folder drifted into the S-3 worktree.
 
 ## Retro
+Good: the agents worked on their own; CI now guards the live web app; the reviewer caught the widest-digit bug the tests could not see. · Annoying: S-5 went three rounds; gate reports are still too long (now at planning, not only step 5); Windows friction (rtk garbles output, port clashes, leftover processes). · Try next sprint: the human picked four changes, above the limit of two, on 2026-12-12:
+1. Every gate report fits on one screen: a table, the order, the main risk and the decisions to make. The detail stays in the file.
+2. Layout tests use the worst case, measured (for example the widest glyphs in the app's font), not a guess. Written into the developer and reviewer agents.
+3. A defect found in a running story's own area may join that story as a new acceptance criterion if the human says so. The story's stop rule still applies; the change is logged in `Retro notes`.
+4. The human may waive test-first for a one-line CSS fix whose bug was measured once in the browser; the developer and reviewer then measure the fix once instead.
