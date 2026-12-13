@@ -321,3 +321,25 @@ Edge cases:
 API: none
 Design: none (S)
 Open questions: none. Decided in fast-lane refinement on 2026-12-13: both are fixed, since each is a few lines in `ci.yml`; (a) the upload moves to right after the build step, so it needs no status function; (b) the deploy compares its commit with the current head of `main` and skips the publish when they differ; that run ends green, not red, because nothing is broken; a re-run of the newest run still deploys.
+
+### S-10: CI actions on Node 24 — S — ready
+As the product owner, I want the workflows on action versions that run on Node 24, so that CI and releases keep working when GitHub drops Node 20.
+
+Known (CI annotations, checked by the orchestrator on 2026-12-13): GitHub warns "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24" for:
+- `.github/workflows/ci.yml`: `actions/checkout@v4`, `actions/setup-node@v4` and more. The file also uses `actions/upload-artifact@v4`, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, `actions/deploy-pages@v4`.
+- `.github/workflows/release.yml`: `actions/checkout@v4`, `actions/setup-node@v4`. The file also uses `dtolnay/rust-toolchain@stable`, `swatinem/rust-cache@v2`, `tauri-apps/tauri-action@v0`, and has `workflow_dispatch`.
+
+Acceptance criteria
+- Given a CI run (the `web` and `deploy` jobs) and a release build, then neither shows the Node 20 deprecation annotation.
+- Given the change, when CI runs on a branch and when the deploy runs on `main`, then both still pass.
+- Given a manual `workflow_dispatch` run of `release.yml`, then the build still produces all 7 installers; the draft release it creates is deleted afterwards.
+- Given the change, then only the major versions of the warned actions are bumped, and nothing else in the workflows changes.
+
+Edge cases:
+- The annotation names only some actions ("and more"); the developer reads each run's full annotation list and bumps every action it names.
+- A new major version may change inputs or defaults; the developer checks each action's release notes and stops if a bump needs more than a version change (that leaves the fast lane).
+- Empty, loading, error, long numbers, small screens: not applicable (no UI change).
+
+API: none
+Design: none (S)
+Open questions: none. Decided in fast-lane refinement on 2026-12-13: only major-version bumps of the warned actions and no other workflow change; the release build is proved by one manual `workflow_dispatch` run, with its draft release deleted afterwards, instead of a real tag.
