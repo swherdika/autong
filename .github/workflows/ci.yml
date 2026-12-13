@@ -1,17 +1,17 @@
 name: CI
 
-# Quality gate and web deploy. On every push to `main`, PR into `main` and
+# Quality gate and web deploy. On every branch push (any name, not tags) and
 # manual run: lint, unit tests, typecheck + build, and the Playwright layout
 # tests. Then, on `main` only and only if all of that passed, the same commit is
 # published to GitHub Pages, giving Autong a public URL that's also installable
 # as a PWA (needs the repo's Pages source set to "GitHub Actions", Settings →
 # Pages). The slow multi-OS desktop builds live in release.yml (tag-triggered).
+# No pull_request trigger: a PR from a branch here would run CI twice, and fork
+# PRs get no run (add the trigger back if forks ever matter).
 
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    branches: ['**'] # every branch, slashes included; with only `branches` set, tag pushes don't start it
   workflow_dispatch: # allow manual runs from the Actions tab
 
 permissions:
