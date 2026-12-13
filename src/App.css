@@ -283,6 +283,12 @@ button.pill:active { transform: rotate(0deg) translateY(1px); }
 .note.neg { color: var(--danger); }
 .note.zero { color: var(--gold); }
 
+/* below 601px a one-item row has room for a 5-letter name beside a 9-digit need only with the phone money-line values */
+@media (max-width: 600px) {
+  .solo-val { gap: 4px; }
+  .solo-val .comp-total { font-size: 15px; }
+}
+
 /* ── Narrow screens: phones. The desktop one-liner rows can't fit six
    controls at ~340px, so identity (name + pill) sits on top and the
    money values (amount · ×N · need · ✕) right-align on a second line. */
@@ -301,13 +307,14 @@ button.pill:active { transform: rotate(0deg) translateY(1px); }
   /* solo (single-item) pockets */
   .solo-row { flex-wrap: wrap; gap: 8px 10px; }
   .solo-id { flex: 1 1 100%; }
-  .solo-val { flex: 1 1 100%; justify-content: flex-end; }
+  .solo-val { flex: 1 1 100%; justify-content: flex-end; min-width: 0; }
 
   /* at 320px a 9-digit money line (amount · ×N · need · ✕) stays out of the card's padding only with these */
-  .item-right, .solo-val { gap: 4px; }
-  .solo-val .comp-total { font-size: 15px; }
+  .item-right { gap: 4px; }
   /* 7em holds a 9-digit need; only a longer one (a typo) is cut with an ellipsis instead of widening the page */
   .item-need { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
+  /* a one-item total too long for its line (a typo) shrinks to an ellipsis, so ✕ stays in the card; needs .solo-val's min-width: 0 */
+  .solo-val .comp-total { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
   /* summary: income on its own line, the two stats spread edge-to-edge */
   .income { width: 100%; }
