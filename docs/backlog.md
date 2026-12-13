@@ -1,6 +1,6 @@
 # Backlog
 
-All Autong stories, written with the story template in `docs/workflow.md`; only the human moves a story to `ready`.
+All Autong stories, written with the story template in `docs/workflow.md`; only the human moves a story to `ready`, except fast-lane items (see `docs/workflow.md`), which the business analyst sets to `ready`.
 
 ### S-1: Colour theme menu goes off-screen on narrow screens — S — done
 As an Autong user on a small phone (about 320px wide) or with large text settings, I want the colour theme menu to open fully on screen, so that I can pick a colour theme (a v1.1.0 feature).
@@ -222,27 +222,51 @@ Open questions: none. The questions below were decided by the product owner on 2
 1. Longest realistic amount: 9 digits (`Rp999.999.999`)? Recommended: yes, for income, totals and item amounts alike. Beyond it, only "no horizontal scroll" is required (fourth criterion).
 2. Widths: 320, 360, 375, 521, 720px? Recommended: yes. 320 is the narrowest supported width, 360 and 375 are the phone widths S-1 used, 521 is the tightest one-line layout, and 720 is the desktop app's default (wider screens look the same, capped at 640px).
 
-### S-6: Run CI on every story branch push — S — draft
+### S-6: Run CI on every story branch push — S — ready
 As the product owner, I want CI to run by itself when a story branch is pushed, so that every step 5 report has a Linux run without a manual start.
 
 Known (Sprint 02 retro, 2026-12-12): `.github/workflows/ci.yml` runs on pushes to `main`, pull requests to `main` and `workflow_dispatch`. Story branches need `gh workflow run ci.yml --ref <branch>` after each push. The deploy job already runs only for `refs/heads/main`.
 
-Acceptance criteria: to be refined.
+Also known (re-read in `ci.yml` on 2026-12-13): the `deploy` job has `needs: web` and `if: github.ref == 'refs/heads/main'` with the implicit `success()`. The `web` job cancels older runs on the same ref only (`group: ci-${{ github.ref }}`), so runs on different branches never cancel each other. `v*` tags are built by `.github/workflows/release.yml`. Branch filters: `'**'` "matches all branch and tag names", slashes included, and when only `branches` is set, a tag push does not start the workflow (https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax, `on.push` filters and the filter pattern cheat sheet). A plain `on: push` would also run on tags.
+
+Acceptance criteria
+- Given a push of any branch other than `main` (for example `feat/S-6-ci-on-branches`), when it reaches GitHub, then CI starts by itself, the `web` job runs every check (lint, unit tests, build, e2e), and `deploy` is skipped.
+- Given a push to `main`, then exactly one CI run starts for it, and the deploy follows only if `web` passes (as today).
+- Given a push of a `v*` tag, then `ci.yml` does not start (only `release.yml` does); given a manual run from the Actions tab on any branch, then CI still runs.
+- Given the change, then the comment at the top of `ci.yml` describes the new triggers, and `release.yml` is unchanged.
+
+Edge cases:
+- A throwaway branch pushed to prove a failure (as in Sprint 02 T2) now runs CI by itself; no manual start is needed.
+- More runs: one per branch push. The repo is public, so standard runners are free (S-4 decision).
+- Forks: with no `pull_request` trigger, a pull request from a fork gets no CI run. None are expected on this solo project; add the trigger back if that changes.
+- Empty, loading, error, long numbers, small screens: not applicable (no UI change).
+
 API: none
 Design: none (S)
-Open questions: which branches (all, or `feat/**` and `fix/**`); whether a push to `main` should still run once, not twice.
+Open questions: none. Decided in fast-lane refinement on 2026-12-13: (1) every branch, not only `feat/**` and `fix/**`, so a branch with any other name (a throwaway test branch, `docs/…`) is checked too and no naming rule has to be remembered; (2) a push to `main` runs once, as today; (3) the `pull_request` trigger is removed: there are no pull requests here, and a pull request from a branch of this repo would run CI twice (once for the push, once for the pull request); (4) `workflow_dispatch` stays; (5) the `deploy` job's condition is unchanged. The exact YAML is the developer's choice.
 
-### S-7: Theme menu test misses an overlap — S — draft
+### S-7: Theme menu test misses an overlap — S — ready
 As the product owner, I want the theme menu test to fail when the menu covers its button, so that undoing S-3's fix cannot pass CI.
 
 Known (S-3 reviewer, 2026-12-12): the gap check at `e2e/theme-menu.e2e.ts:91` turns an overlap into a gap of 0, which passes. With S-3's fix reverted, the e2e suite stays green.
 
-Acceptance criteria: to be refined.
+Also known (re-read in the code on 2026-12-13): line 91 is `Math.max(m.y - (b.y + b.height), b.y - (m.y + m.height), 0)`, checked only with `toBeLessThanOrEqual(16)`. S-3's fix is `.theme-pop { bottom: calc(100% + 10px) }` in `src/App.css`; before it was `bottom: 42px`. With the old rule S-3 measured a 9px gap at normal text and a 20px overlap at 36px toolbar text, the size the test's two large-text cases (480 and 720px) inject. S-3's agreed bound: no overlap, gap 4–16px.
+
+Acceptance criteria
+- Given each case in `e2e/theme-menu.e2e.ts`, when the menu is open, then the test fails if the menu's box overlaps the theme button's box, and it checks that the vertical gap between them is at least 4px and at most 16px; a failure message gives the measured gap or overlap in px.
+- Given `.theme-pop` set back to `bottom: 42px` in `src/App.css` (a temporary change, never committed), when `npm run test:e2e` runs, then the two large-text cases fail and the command exits with a non-zero code. The developer records the failing output as evidence.
+- Given today's CSS, then every test in `e2e/theme-menu.e2e.ts` passes, no file in `src/` changes, and `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e` pass.
+
+Edge cases:
+- With the old rule the normal-text cases keep a 9px gap and still pass; only the large-text cases catch the revert. That is enough: the bug only shows with large text.
+- The menu opens above the button today. The check holds whichever side it opens on, since S-1 leaves the side to the developer.
+- Empty, loading, error, long numbers: not applicable (a fixed list of four themes). Small screens: the 320–375px cases are already in the test.
+
 API: none
 Design: none (S)
-Open questions: none known.
+Open questions: none. Decided in fast-lane refinement on 2026-12-13: the test uses S-3's 4–16px bound, already agreed by the product owner, instead of only "no overlap"; test-only change, no CSS change; the revert is shown once by hand and not kept as a separate test.
 
-### S-8: One-item pocket at 521px, and long typos in it — S — draft
+### S-8: One-item pocket at 521px, and long typos in it — S — ready
 As a user, I want a one-item pocket's name and amounts to stay readable at every width, so that a large amount does not hide what the pocket is.
 
 Known (S-5 developer and reviewer, 2026-12-12, measured on Windows):
@@ -250,17 +274,50 @@ Known (S-5 developer and reviewer, 2026-12-12, measured on Windows):
 - At 320px, a 13-digit typo in a one-item pocket puts ✕ 21px past the card's content box, on its border. S-5's AC 4 allows it. The reviewer's suggested fix: `max-width: 7em; overflow: hidden; text-overflow: ellipsis` on `.solo-val .comp-total`, as `.item-need` has.
 - At 320px, the widest daily 9-digit need would leave about 2.9px in its row. Computed from measured glyph widths, not tested.
 
-Acceptance criteria: to be refined.
+Also known (re-read in the code on 2026-12-13):
+- At 521px and up the one-item row is one line (`src/App.css`): `.solo-id` (34px icon, name field with `flex: 1; min-width: 40px` in the 22px hand font, pill) shares `.solo-row` with `.solo-val` (`flex: none`: 96px amount field, `× N`, `.comp-total` at 18px, ✕), all with 10px gaps. `.solo-val` never shrinks, so a longer need takes its room from the name field. At 520px and below the row wraps onto two lines, and `.solo-val` gets 4px gaps and a 15px total.
+- `e2e/long-amounts.e2e.ts`: the one-item pockets are "House" in budget A (need `Rp100.000.000`) and budget B (`Rp999.999.999`). The 13-digit typo sits in a two-item pocket, and the typo case checks only for sideways scroll. The only daily item is budget C's "Meals" (need `Rp310.000.000`). Nothing checks the name field's width or the pill against `.solo-id`.
+- Rough estimate (glyph widths of the name font not measured): giving the one-line row the narrow-screen values (4px gaps in `.solo-val`, a 15px total) frees about 38px; showing "House" in full needs about 20–30px more than today. So a fix inside the row looks possible.
+
+Acceptance criteria
+- Given each one-item pocket in `e2e/long-amounts.e2e.ts` with a 9-digit need, at every width the test runs (320, 360, 375, 521 and 720px), when the page has loaded, then the name field shows its 5-letter name (for example "House") in full while not focused (`scrollWidth <= clientWidth`, S-5's check for inputs), and the pill's box lies inside `.solo-id`.
+- Given the typo case at 320px with a one-item pocket whose amount has 13 digits, then its ✕ and every other control in its row lie inside the card's content box, and the page has no sideways scroll; the need may be cut with an ellipsis.
+- Given a daily item with the widest 9-digit need (`× 31`), added to the test both as an item in a multi-item pocket and as a one-item pocket, then every S-5 check and the checks above pass for it at every width the test runs.
+- Given today's CSS, the new checks are committed first and their result is recorded (they fail where the layout breaks today); after the fix, `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e` pass, locally on Windows and in CI on Linux.
+
+Edge cases:
+- Stop rule: if the first criterion can pass at 521px only by moving part of the row onto a second line at 521px and up (for example raising the 520px breakpoint for one-item pockets), by a markup change, or by cutting a 9-digit need, the developer stops and reports. That part needs a product decision and leaves the fast lane; the 320px parts can still ship on their own.
+- Look: smaller gaps or a smaller total in the one-line row change the desktop look of one-item pockets; the product owner sees it at the gate.
+- Linux CI may render text a pixel or two wider or narrower than Windows (Sprint 02); leave a few px of room on tight fits.
+- The widest daily need's value is the developer's pick from glyph widths, as budget C's comment does; the test month stays August 2026 (`× 31`).
+- Names longer than 5 letters may still be cut at 521px next to a 9-digit need; out of scope. An empty name (placeholder "pocket name") is not checked.
+- A 13-digit typo at 521px and up is not covered; S-5 asks only for no sideways scroll at 320px.
+- Loading, error: not applicable (local data only). Small screens: 320px is the narrowest supported width (S-1 decision).
+
 API: none
 Design: none (S)
-Open questions: none known.
+Open questions: none. Decided in fast-lane refinement on 2026-12-13: (1) "readable" means a 5-letter name, "House" (the name in the test and in the measured case), shows in full; this is used instead of a px floor because the name font's glyph widths were not measured, so any px number would be a guess; (2) widths: every width the test already runs; (3) the typo case gets a one-item pocket with a 13-digit amount, and the existing two-item typo stays; the need may be cut with an ellipsis, as `.item-need` and `.stat-value` already are; (4) the widest daily need is checked both in an item row and in a one-item pocket, because the 2.9px estimate does not say which row it is for; (5) how to fix is the developer's choice within the stop rule.
 
-### S-9: Deploy job nits — S — draft
+### S-9: Deploy job nits — S — ready
 As the product owner, I want the live web app to show only the newest `main`, and a failed CI run to keep its build, so that a rerun cannot roll the site back and a failure is easier to check.
 
 Known (S-4 reviewer, 2026-12-12): re-running an old `main` run publishes that old commit to Pages again (this was so before S-4 too). The `web-dist` upload now comes after the e2e step, so a run whose e2e tests fail leaves no build artifact.
 
-Acceptance criteria: to be refined.
+Also known (re-read in `.github/workflows/ci.yml` on 2026-12-13): `Upload PWA build` (`web-dist`) is the last step of `web`, after `Layout tests (e2e)`. The `deploy` job does not use that artifact; it builds again with `VITE_BASE=/autong/`. `deploy` has `needs: web` and `if: github.ref == 'refs/heads/main'` with no status function, so a red `web` skips it (the file's comment: never add `always()`, `!cancelled()` or `failure()`). A re-run uses the same `GITHUB_SHA` and `GITHUB_REF` as the original run (https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
+
+Acceptance criteria
+- Given a CI run whose build passes and whose e2e tests fail, then the run is red, it still has the `web-dist` artifact, and `deploy` is skipped.
+- Given a re-run of an older `main` run whose commit is no longer the head of `main`, then the `actions/deploy-pages` step does not run, the log says the commit is not the head of `main` and names both commits, and the run is not marked failed for that reason.
+- Given a push to `main`, a manual run on `main`, or a re-run of the newest `main` run, then the deploy publishes that commit, as today.
+- Given the change, then `deploy` still runs only after a green `web` on `main` (no `always()`, `!cancelled()` or `failure()` on it), and the head check adds no third-party action and no secret.
+
+Edge cases:
+- Old runs: a re-run uses its run's commit, and so (inferred) that commit's `ci.yml`. Runs made before this change have no head check, so re-running them can still publish an old commit. Proof for the second criterion therefore needs two `main` commits made after the merge; until then, the developer shows the check's logic on the branch (for example the comparison run against an older commit and the head).
+- Race: if a newer push lands on `main` while an older run is still in CI, the older run's deploy now skips. If the newer run then fails, the live site stays on the commit before both until a later push passes. Rare with one human; accepted. S-4's "the live site ends on the newer commit once its CI passes" still holds.
+- Whether the check is a step inside `deploy` or a small job before it, and where in the job it runs, is the developer's choice; closer to the publish step leaves a smaller window.
+- A failed build (not e2e) still leaves no artifact, since there is no `dist` to upload.
+- Empty, loading, error, long numbers, small screens: not applicable (no UI change).
+
 API: none
 Design: none (S)
-Open questions: is either worth fixing, given one human and rare reruns.
+Open questions: none. Decided in fast-lane refinement on 2026-12-13: both are fixed, since each is a few lines in `ci.yml`; (a) the upload moves to right after the build step, so it needs no status function; (b) the deploy compares its commit with the current head of `main` and skips the publish when they differ; that run ends green, not red, because nothing is broken; a re-run of the newest run still deploys.
