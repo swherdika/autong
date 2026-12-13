@@ -322,7 +322,7 @@ API: none
 Design: none (S)
 Open questions: none. Decided in fast-lane refinement on 2026-12-13: both are fixed, since each is a few lines in `ci.yml`; (a) the upload moves to right after the build step, so it needs no status function; (b) the deploy compares its commit with the current head of `main` and skips the publish when they differ; that run ends green, not red, because nothing is broken; a re-run of the newest run still deploys.
 
-### S-10: CI actions on Node 24 — S — ready
+### S-10: CI actions on Node 24 — S — done
 As the product owner, I want the workflows on action versions that run on Node 24, so that CI and releases keep working when GitHub drops Node 20.
 
 Known (CI annotations, checked by the orchestrator on 2026-12-13): GitHub warns "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24" for:
