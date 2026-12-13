@@ -3,7 +3,8 @@ name: CI
 # Quality gate and web deploy. On every branch push (any name, not tags) and
 # manual run: lint, unit tests, typecheck + build, and the Playwright layout
 # tests. Then, on `main` only and only if all of that passed, the same commit is
-# published to GitHub Pages, giving Autong a public URL that's also installable
+# published to GitHub Pages (skipped if it's no longer the head of `main`, e.g.
+# a re-run of an older run), giving Autong a public URL that's also installable
 # as a PWA (needs the repo's Pages source set to "GitHub Actions", Settings →
 # Pages). The slow multi-OS desktop builds live in release.yml (tag-triggered).
 # No pull_request trigger: a PR from a branch here would run CI twice, and fork
@@ -102,5 +103,21 @@ jobs:
         with:
           path: dist
 
+      # A re-run keeps its old commit: publish only if that commit is still the
+      # head of `main`, so the site never rolls back. A skip ends green. Run just
+      # before the publish to keep the race window small.
+      - id: head
+        name: Check commit is still the head of main
+        run: |
+          head=$(git ls-remote --exit-code origin refs/heads/main)
+          head=${head%%[[:space:]]*}
+          if [ "$head" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not publishing: $GITHUB_SHA is not the head of main ($head)."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - id: deployment
+        if: steps.head.outputs.current == 'true'
         uses: actions/deploy-pages@v4
