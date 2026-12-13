@@ -29,19 +29,31 @@ const budgets: Record<string, { income: number; pockets: Pocket[]; stats: [strin
     pockets: [{ name: 'Food', items: [['Meals', 10_000_000, 'daily'], ['Groceries', 190_000_000, 'monthly']] }],
     stats: ['Rp500.000.000', 'Rp-500.000.000'],
   },
-  // A typo with extra zeros: a 13-digit item amount.
+  // The widest daily 9-digit need: Rp600.005.000 is the widest multiple of 31 by measured digit widths.
+  // D has it in an item row, E in a one-item pocket; one budget cannot hold both, two would be 10 digits.
+  D: {
+    income: 0,
+    pockets: [{ name: 'Food', items: [['Meals', 19_355_000, 'daily'], ['Snacks', 100_000, 'monthly']] }],
+    stats: ['Rp600.105.000', 'Rp-600.105.000'],
+  },
+  E: {
+    income: 0,
+    pockets: [{ name: 'House', items: [['Rent', 19_355_000, 'daily']] }],
+    stats: ['Rp600.005.000', 'Rp-600.005.000'],
+  },
+  // A typo with extra zeros: 13-digit item amounts, in a two-item pocket and in a one-item pocket (the widest, 5 then 0s).
   typo: {
     income: 999_999_999,
     pockets: [
       { name: 'Savings', items: [['Deposit', 2_999_999_999_999, 'monthly'], ['Top-up', 100_000_000, 'weekly']] },
-      { name: 'House', items: [['Mortgage', 100_000_000, 'monthly']] },
+      { name: 'House', items: [['Mortgage', 5_000_000_000_000, 'monthly']] },
     ],
-    stats: ['Rp3.000.599.999.999', 'Rp-2.999.600.000.000'],
+    stats: ['Rp8.000.499.999.999', 'Rp-7.999.500.000.000'],
   },
 }
 
 const cases = [
-  ...['A', 'B', 'C'].flatMap((budget) => [320, 360, 375, 521, 720].map((width) => ({ budget, width }))),
+  ...['A', 'B', 'C', 'D', 'E'].flatMap((budget) => [320, 360, 375, 521, 720].map((width) => ({ budget, width }))),
   { budget: 'typo', width: 320 },
 ]
 
@@ -74,7 +86,6 @@ for (const { budget, width } of cases) {
       const { scrollWidth, clientWidth } = document.documentElement
       // AC 1 and 4.
       if (scrollWidth > clientWidth) out.push(`document scrolls sideways by ${scrollWidth - clientWidth}px`)
-      if (typo) return out
 
       const label = (el: Element) =>
         `${el.id ? `#${el.id}` : `.${el.classList[0]}`} "${el instanceof HTMLInputElement ? el.value : el.textContent}"`
@@ -89,6 +100,24 @@ for (const { budget, width } of cases) {
       const past = (el: Element, r: DOMRect, what: string, left: number, right: number) => {
         if (r.left < left - 0.5) out.push(`${label(el)} ${Math.ceil(left - r.left)}px past the left of ${what}`)
         if (r.right > right + 0.5) out.push(`${label(el)} ${Math.ceil(r.right - right)}px past the right of ${what}`)
+      }
+      // AC 6: every control in a pocket's rows lies inside its card's content box (horizontally), not in its padding.
+      const controls = ':is(.name-input, .item-name-input, .pill, .amount-input, .item-calc, .item-need, .comp-total, .del)'
+      const insideCards = (rows: string) => {
+        for (const el of document.querySelectorAll(`${rows} ${controls}`)) {
+          const card = el.closest('.card')!
+          const c = card.getBoundingClientRect()
+          const s = getComputedStyle(card)
+          const left = c.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft)
+          const right = c.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight)
+          const name = card.querySelector<HTMLInputElement>('.name-input')!.value
+          past(el, el.getBoundingClientRect(), `the "${name}" card's content box`, left, right)
+        }
+      }
+      // S-8: a typo in a one-item pocket keeps its row inside the card (its need may be cut); other typo rows only must not scroll the page.
+      if (typo) {
+        insideCards('.solo-row')
+        return out
       }
       const amounts = [...document.querySelectorAll(`#income, .amount-input, ${shown}`)]
 
@@ -125,16 +154,17 @@ for (const { budget, width } of cases) {
         })
       }
 
-      // AC 6: every control in a pocket's rows lies inside its card's content box (horizontally), not in its padding.
-      const pocketControls = ':is(.item, .solo-row, .comp-head) :is(.name-input, .item-name-input, .pill, .amount-input, .item-calc, .item-need, .comp-total, .del)'
-      for (const el of document.querySelectorAll(pocketControls)) {
-        const card = el.closest('.card')!
-        const c = card.getBoundingClientRect()
-        const s = getComputedStyle(card)
-        const left = c.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft)
-        const right = c.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight)
-        const name = card.querySelector<HTMLInputElement>('.name-input')!.value
-        past(el, el.getBoundingClientRect(), `the "${name}" card's content box`, left, right)
+      insideCards(':is(.item, .solo-row, .comp-head)')
+
+      // S-8: a one-item pocket's 5-letter name shows in full while not focused, and its pill's box stays inside .solo-id.
+      for (const id of document.querySelectorAll('.solo-id')) {
+        const name = id.querySelector('.name-input')!
+        if (name.scrollWidth > name.clientWidth) out.push(`${label(name)} cut by ${name.scrollWidth - name.clientWidth}px`)
+        const pill = id.querySelector('.pill')!
+        const p = pill.getBoundingClientRect()
+        const r = id.getBoundingClientRect()
+        past(pill, p, '.solo-id', r.left, r.right)
+        if (p.top < r.top - 0.5 || p.bottom > r.bottom + 0.5) out.push(`${label(pill)} past the top or bottom of .solo-id`)
       }
       return out
     }, budget === 'typo')
