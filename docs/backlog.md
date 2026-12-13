@@ -222,7 +222,7 @@ Open questions: none. The questions below were decided by the product owner on 2
 1. Longest realistic amount: 9 digits (`Rp999.999.999`)? Recommended: yes, for income, totals and item amounts alike. Beyond it, only "no horizontal scroll" is required (fourth criterion).
 2. Widths: 320, 360, 375, 521, 720px? Recommended: yes. 320 is the narrowest supported width, 360 and 375 are the phone widths S-1 used, 521 is the tightest one-line layout, and 720 is the desktop app's default (wider screens look the same, capped at 640px).
 
-### S-6: Run CI on every story branch push — S — ready
+### S-6: Run CI on every story branch push — S — done
 As the product owner, I want CI to run by itself when a story branch is pushed, so that every step 5 report has a Linux run without a manual start.
 
 Known (Sprint 02 retro, 2026-12-12): `.github/workflows/ci.yml` runs on pushes to `main`, pull requests to `main` and `workflow_dispatch`. Story branches need `gh workflow run ci.yml --ref <branch>` after each push. The deploy job already runs only for `refs/heads/main`.
@@ -245,7 +245,7 @@ API: none
 Design: none (S)
 Open questions: none. Decided in fast-lane refinement on 2026-12-13: (1) every branch, not only `feat/**` and `fix/**`, so a branch with any other name (a throwaway test branch, `docs/…`) is checked too and no naming rule has to be remembered; (2) a push to `main` runs once, as today; (3) the `pull_request` trigger is removed: there are no pull requests here, and a pull request from a branch of this repo would run CI twice (once for the push, once for the pull request); (4) `workflow_dispatch` stays; (5) the `deploy` job's condition is unchanged. The exact YAML is the developer's choice.
 
-### S-7: Theme menu test misses an overlap — S — ready
+### S-7: Theme menu test misses an overlap — S — done
 As the product owner, I want the theme menu test to fail when the menu covers its button, so that undoing S-3's fix cannot pass CI.
 
 Known (S-3 reviewer, 2026-12-12): the gap check at `e2e/theme-menu.e2e.ts:91` turns an overlap into a gap of 0, which passes. With S-3's fix reverted, the e2e suite stays green.
@@ -266,7 +266,7 @@ API: none
 Design: none (S)
 Open questions: none. Decided in fast-lane refinement on 2026-12-13: the test uses S-3's 4–16px bound, already agreed by the product owner, instead of only "no overlap"; test-only change, no CSS change; the revert is shown once by hand and not kept as a separate test.
 
-### S-8: One-item pocket at 521px, and long typos in it — S — ready
+### S-8: One-item pocket at 521px, and long typos in it — S — done
 As a user, I want a one-item pocket's name and amounts to stay readable at every width, so that a large amount does not hide what the pocket is.
 
 Known (S-5 developer and reviewer, 2026-12-12, measured on Windows):
@@ -298,7 +298,7 @@ API: none
 Design: none (S)
 Open questions: none. Decided in fast-lane refinement on 2026-12-13: (1) "readable" means a 5-letter name, "House" (the name in the test and in the measured case), shows in full; this is used instead of a px floor because the name font's glyph widths were not measured, so any px number would be a guess; (2) widths: every width the test already runs; (3) the typo case gets a one-item pocket with a 13-digit amount, and the existing two-item typo stays; the need may be cut with an ellipsis, as `.item-need` and `.stat-value` already are; (4) the widest daily need is checked both in an item row and in a one-item pocket, because the 2.9px estimate does not say which row it is for; (5) how to fix is the developer's choice within the stop rule.
 
-### S-9: Deploy job nits — S — ready
+### S-9: Deploy job nits — S — done
 As the product owner, I want the live web app to show only the newest `main`, and a failed CI run to keep its build, so that a rerun cannot roll the site back and a failure is easier to check.
 
 Known (S-4 reviewer, 2026-12-12): re-running an old `main` run publishes that old commit to Pages again (this was so before S-4 too). The `web-dist` upload now comes after the e2e step, so a run whose e2e tests fail leaves no build artifact.
