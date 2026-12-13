@@ -84,12 +84,15 @@ for (const { width, height, wrap, pick } of cases) {
     })
     expect(problems, 'menu parts off screen or clipped').toEqual([])
 
-    // Next to the button: overlapping it horizontally, at most 16px away vertically.
+    // Next to the button: overlapping it horizontally, 4–16px away vertically (S-3), above or below.
     const b = await box(button)
     const m = await box(menu)
     expect(m.x < b.x + b.width && m.x + m.width > b.x, 'menu overlaps the button horizontally').toBe(true)
-    const gap = Math.max(m.y - (b.y + b.height), b.y - (m.y + m.height), 0)
-    expect(gap, 'vertical gap between menu and button').toBeLessThanOrEqual(16)
+    // Below 0: the menu covers the button by that many px.
+    const gap = Math.max(m.y - (b.y + b.height), b.y - (m.y + m.height))
+    const said = gap < 0 ? `menu covers the button by ${-gap}px` : `vertical gap between menu and button is ${gap}px`
+    expect(gap, `${said}, want 4..16px`).toBeGreaterThanOrEqual(4)
+    expect(gap, `${said}, want 4..16px`).toBeLessThanOrEqual(16)
 
     expect(await sidewaysScroll(page), 'sideways scroll with the menu open').toBe(0)
 
