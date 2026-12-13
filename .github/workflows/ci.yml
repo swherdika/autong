@@ -47,19 +47,20 @@ jobs:
       - name: Build (web + PWA)
         run: npm run build
 
-      # Headless shell only, as on a local run; not cached (Playwright's CI guide advises against it).
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps --only-shell chromium
-
-      - name: Layout tests (e2e)
-        run: npm run test:e2e
-
+      # Right after the build, so a run whose e2e tests fail still keeps it.
       - name: Upload PWA build
         uses: actions/upload-artifact@v4
         with:
           name: web-dist
           path: dist
           if-no-files-found: error
+
+      # Headless shell only, as on a local run; not cached (Playwright's CI guide advises against it).
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Layout tests (e2e)
+        run: npm run test:e2e
 
   deploy:
     name: Deploy web (GitHub Pages)
