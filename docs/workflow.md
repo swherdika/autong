@@ -54,6 +54,23 @@ playbook for work projects too (open a GitLab MR only where the team requires on
 - Story size: **S** (small tweak or bug), **M** (a screen or flow), **L** (a
   feature; split it if you can).
 
+## Fast lane — small technical or nice-to-have work
+
+For an S item with no product decision in it: a nice-to-have from a review, a
+test or CI fix, a small technical change. The full flow is for features.
+- No refinement gate, no planning, no design, no sprint needed. Not discussed
+  in chat beyond one line.
+- `business-analyst` writes the story with acceptance criteria straight to
+  `ready`; `developer` builds it on its own branch with its test; CI passes on
+  the branch.
+- No reviewer pass, unless the change touches stored data, money calculation
+  or security.
+- One gate: the orchestrator reports in a few lines (what changed, evidence,
+  commits) and merges after the human's ok. Several fast-lane items share one
+  report.
+- An item that turns out to need a product decision leaves the fast lane and
+  takes the normal flow.
+
 ## The flow
 
 ### 0. Setup — once per project ◆
