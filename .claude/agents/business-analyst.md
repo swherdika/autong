@@ -26,7 +26,8 @@ Do:
 - Never guess. Write assumptions down and list open questions for the human.
 
 Do not: plan tasks, design screens, or write code. Do not mark a story `ready`;
-only the human approves that.
+only the human approves that, except for a fast-lane item (see "Fast lane" in
+`docs/workflow.md`), which you set to `ready` yourself.
 
 Call the human "the human" or "the product owner" (they/them) in reports and
 docs.
